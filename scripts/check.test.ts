@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { assets } from './draft.ts';
-import { replay, stage } from './package.ts';
+import { replay } from './package.ts';
 import { install } from './runtime.ts';
 import { sha256 } from './tools.ts';
 
@@ -42,27 +42,6 @@ test('the two offline examples share an issue while the issue list also contains
   const issue = issues.find((i: { number: number }) => i.number === 5);
   assert.equal(issue.html_url, pull.html_url.replace('/pull/7', '/issues/5'));
   assert.match(pull.body, /(?:fixes|closes|resolves) #5/i);
-});
-
-test('both packages expose the same queries on either graph catalog', t => {
-  const temp = mkdtempSync(join(tmpdir(), 'repoql-graph-'));
-  t.after(() => rmSync(temp, { recursive: true, force: true }));
-  const source = 'connectors/pulls';
-  const files = readdirSync(join(source, 'sql'));
-  const replacements = readdirSync(join(source, 'graph', 'v1')).sort();
-  assert.deepEqual(replacements, ['callers.sql', 'concepts.sql', 'indexed.sql', 'symbols.sql']);
-  for (const variant of ['manifest.yaml', 'manifest.webhooks.yaml']) {
-    for (const graphV1 of [false, true]) {
-      const dir = join(temp, variant + '-' + graphV1);
-      stage(source, dir, variant, graphV1);
-      assert.equal(readFileSync(join(dir, 'manifest.yaml'), 'utf8'), read(variant));
-      assert.deepEqual(readdirSync(join(dir, 'sql')).sort(), [...files].sort());
-      for (const file of files) {
-        const folder = graphV1 && replacements.includes(file) ? 'graph/v1/' : 'sql/';
-        assert.equal(readFileSync(join(dir, 'sql', file), 'utf8'), read(folder + file));
-      }
-    }
-  }
 });
 
 test('only the pinned runtime can be written', async t => {

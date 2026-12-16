@@ -50,16 +50,6 @@ node scripts/package.ts
 
 It stages each manifest separately, checks the source example, builds the package, inspects its contents and runs the suites against the package. Find the four `.nupkg` files and `SHA256SUMS` in `dist`. For a single polling build while iterating, run `rql connector pack connectors/pulls/connector.ts --out dist`.
 
-### Choose the host catalog
-
-The published packages use RepoQL 2.0 (`Files.mount_id` and `Edges`). To build for the original catalog (`Filesystems` and `edge`), use the matching 1.7.27 CLI.
-
-```sh
-RQL=/path/to/rql node scripts/package.ts --graph-v1
-```
-
-The script substitutes [four graph queries](connectors/pulls/graph/v1) in a temporary directory before testing and packing both variants. The import URI, query names and fixtures stay the same. Keep packages built for different catalogs in separate directories. They share a preview version.
-
 ## Fork or add a connector
 
 Copy one directory under `connectors/` and keep the MIT licence. Choose unique package IDs in the manifests. Use a different scheme if both connectors should coexist. Update the URI literals, SQL prefixes, help and fixtures with it. Start at **Customise here** for retention and display limits. Increase `recordsVersion` when older stored rows lack data the new code needs.
