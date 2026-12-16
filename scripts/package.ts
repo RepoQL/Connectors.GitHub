@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { verifyFeed } from './feed.ts';
 import { cli, output, repository, root, run, sha256 } from './tools.ts';
@@ -45,27 +45,15 @@ export function inspect(file: string, dir: string, repo: string, commit: string)
   }
 }
 
-// The engine catalog is fixed when the host registers SQL. Keep all other source identical.
-export function stage(source: string, dir: string, variant: string, graphV2: boolean) {
-  mkdirSync(dir);
-  for (const name of ['connector.ts', 'README.md', 'sql', 'help'])
-    cpSync(join(source, name), join(dir, name), { recursive: true });
-  copyFileSync(join(source, variant), join(dir, 'manifest.yaml'));
-  const overlay = join(source, 'graph', 'v2');
-  if (!graphV2 || !existsSync(overlay)) return;
-  for (const name of readdirSync(overlay)) {
-    const target = join(dir, 'sql', name);
-    assert(name.endsWith('.sql') && existsSync(target), 'Expected a replacement for a SQL definition: ' + name);
-    copyFileSync(join(overlay, name), target);
-  }
-}
-
-function build(folder: string, variant: string, repo: string, commit: string, graphV2: boolean) {
+function build(folder: string, variant: string, repo: string, commit: string) {
   const source = resolve('connectors', folder);
   const work = mkdtempSync(resolve('dist/build-'));
   try {
     const dir = join(work, 'source');
-    stage(source, dir, variant, graphV2);
+    mkdirSync(dir);
+    for (const name of ['connector.ts', 'README.md', 'sql', 'help'])
+      cpSync(join(source, name), join(dir, name), { recursive: true });
+    copyFileSync(join(source, variant), join(dir, 'manifest.yaml'));
     const suites = readdirSync(source).filter(p => /^suite(?:\.[\w-]+)?\.json$/.test(p)).sort();
     assert(suites.includes('suite.json') && suites.includes('suite.example.json'));
     for (const name of suites) {
@@ -91,8 +79,7 @@ function build(folder: string, variant: string, repo: string, commit: string, gr
 
 if (import.meta.main) {
   process.chdir(root);
-  const args = process.argv.slice(2);
-  assert(args.length === 0 || (args.length === 1 && args[0] === '--graph-v2'), 'Usage: node scripts/package.ts [--graph-v2]');
+  assert.equal(process.argv.length, 2, 'Usage: node scripts/package.ts');
   const repo = repository();
   const commit = output('git', 'rev-parse', 'HEAD');
   assert(!output('git', 'status', '--porcelain', '--untracked-files=all', '--', 'connectors'), 'Commit connector changes before packaging');
@@ -103,7 +90,7 @@ if (import.meta.main) {
     if (!entry.isDirectory()) continue;
     const manifests = readdirSync(join('connectors', entry.name)).filter(p => /^manifest(?:\.[\w-]+)?\.yaml$/.test(p));
     assert(manifests.includes('manifest.yaml'));
-    for (const manifest of manifests.sort()) sums.push(build(entry.name, manifest, repo, commit, args.includes('--graph-v2')));
+    for (const manifest of manifests.sort()) sums.push(build(entry.name, manifest, repo, commit));
   }
   assert(sums.length > 0);
   // Exercise the same NuGet writer as the manual deployment, entirely on disk.

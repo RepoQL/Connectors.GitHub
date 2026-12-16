@@ -1,6 +1,6 @@
 # GitHub connectors for RepoQL
 
-[Pull requests](connectors/pulls) · [Issues](connectors/issues) · [Build and fork](CONTRIBUTING.md)
+[Pull requests](connectors/pulls) · [Issues](connectors/issues) · [Packages for RepoQL 2.0](https://github.com/RepoQL/Connectors.GitHub/releases/tag/v1.0.0-preview.1) · [Build and fork](CONTRIBUTING.md)
 
 Before you edit a file, find out who else is changing it.
 
@@ -55,7 +55,7 @@ WHERE repository = 'octo-org/octo-repo' AND number = 5;
 
 ## Try it offline
 
-From a checkout with [RepoQL](https://github.com/RepoQL/RepoQL) installed, run the example without a token or a GitHub connection.
+From a checkout with [RepoQL 2.0](https://github.com/RepoQL/RepoQL) installed, run the example without a token or a GitHub connection.
 
 ```sh
 cd connectors/pulls
