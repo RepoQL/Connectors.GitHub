@@ -1,0 +1,684 @@
+{
+  "import": "github-pulls://octo-org/octo-repo",
+  "generations": [
+    {
+      "name": "Denied Checks access, failed CI on a clean merge and an unknown result all need verification",
+      "clock": "2026-09-20T12:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 200,
+          "json": {
+            "id": 1296269,
+            "name": "octo-repo",
+            "full_name": "octo-org/octo-repo",
+            "private": false,
+            "html_url": "https://github.com/octo-org/octo-repo",
+            "default_branch": "main"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls?state=all&sort=updated&direction=desc&per_page=1",
+          "status": 200,
+          "json": [
+            {
+              "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/12",
+              "id": 2100000012,
+              "number": 12,
+              "state": "open",
+              "locked": false,
+              "title": "Bump the version",
+              "user": {
+                "login": "hubot",
+                "type": "User"
+              },
+              "body": "1.2.3 to 1.2.4.",
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [],
+              "requested_teams": [],
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:30:00Z",
+              "closed_at": null,
+              "merged_at": null,
+              "draft": false,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/12",
+              "head": {
+                "label": "octo-org:change-12",
+                "ref": "change-12",
+                "sha": "1200aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "base": {
+                "label": "octo-org:main",
+                "ref": "main",
+                "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "repo": {
+                  "full_name": "octo-org/octo-repo"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls?state=open&sort=created&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/9",
+              "id": 2100000009,
+              "number": 9,
+              "state": "open",
+              "locked": false,
+              "title": "Document the build flags, fixes #12",
+              "user": {
+                "login": "hubot",
+                "type": "User"
+              },
+              "body": "Each flag the build reads, with its default.",
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [],
+              "requested_teams": [],
+              "created_at": "2026-07-28T08:00:00Z",
+              "updated_at": "2026-08-01T08:00:00Z",
+              "closed_at": null,
+              "merged_at": null,
+              "draft": false,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/9",
+              "head": {
+                "label": "octo-org:change-9",
+                "ref": "change-9",
+                "sha": "0900aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "base": {
+                "label": "octo-org:main",
+                "ref": "main",
+                "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "repo": {
+                  "full_name": "octo-org/octo-repo"
+                }
+              }
+            },
+            {
+              "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/11",
+              "id": 2100000011,
+              "number": 11,
+              "state": "open",
+              "locked": false,
+              "title": "Tidy the docs preview",
+              "user": {
+                "login": "octocat",
+                "type": "User"
+              },
+              "body": "Smaller preview images.",
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [
+                {
+                  "login": "monalisa"
+                }
+              ],
+              "requested_teams": [],
+              "created_at": "2026-09-19T08:00:00Z",
+              "updated_at": "2026-09-19T09:00:00Z",
+              "closed_at": null,
+              "merged_at": null,
+              "draft": false,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/11",
+              "head": {
+                "label": "octo-org:change-11",
+                "ref": "change-11",
+                "sha": "1100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "base": {
+                "label": "octo-org:main",
+                "ref": "main",
+                "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "repo": {
+                  "full_name": "octo-org/octo-repo"
+                }
+              }
+            },
+            {
+              "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/12",
+              "id": 2100000012,
+              "number": 12,
+              "state": "open",
+              "locked": false,
+              "title": "Bump the version",
+              "user": {
+                "login": "hubot",
+                "type": "User"
+              },
+              "body": "1.2.3 to 1.2.4.",
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [],
+              "requested_teams": [],
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:30:00Z",
+              "closed_at": null,
+              "merged_at": null,
+              "draft": false,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/12",
+              "head": {
+                "label": "octo-org:change-12",
+                "ref": "change-12",
+                "sha": "1200aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "base": {
+                "label": "octo-org:main",
+                "ref": "main",
+                "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "repo": {
+                  "full_name": "octo-org/octo-repo"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=1",
+          "status": 200,
+          "json": []
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/11",
+          "status": 200,
+          "json": {
+            "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/11",
+            "id": 2100000011,
+            "number": 11,
+            "state": "open",
+            "locked": false,
+            "title": "Tidy the docs preview",
+            "user": {
+              "login": "octocat",
+              "type": "User"
+            },
+            "body": "Smaller preview images.",
+            "labels": [],
+            "assignees": [],
+            "requested_reviewers": [
+              {
+                "login": "monalisa"
+              }
+            ],
+            "requested_teams": [],
+            "created_at": "2026-09-19T08:00:00Z",
+            "updated_at": "2026-09-19T09:00:00Z",
+            "closed_at": null,
+            "merged_at": null,
+            "draft": false,
+            "html_url": "https://github.com/octo-org/octo-repo/pull/11",
+            "head": {
+              "label": "octo-org:change-11",
+              "ref": "change-11",
+              "sha": "1100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "base": {
+              "label": "octo-org:main",
+              "ref": "main",
+              "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "repo": {
+                "full_name": "octo-org/octo-repo"
+              }
+            },
+            "merged": false,
+            "mergeable": true,
+            "mergeable_state": "clean",
+            "merged_by": null,
+            "merge_commit_sha": "cccccccccccccccccccccccccccccccccccccc11",
+            "comments": 0,
+            "review_comments": 0,
+            "commits": 1,
+            "additions": 3,
+            "deletions": 3,
+            "changed_files": 1
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/11/reviews?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "id": 80001100,
+              "user": {
+                "login": "hubot"
+              },
+              "body": "",
+              "state": "APPROVED",
+              "html_url": "https://github.com/octo-org/octo-repo/pull/11#pullrequestreview-80001100",
+              "submitted_at": "2026-09-19T09:00:00Z",
+              "commit_id": "1100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/11/files?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "dddddddddddddddddddddddddddddddddddddddd",
+              "filename": "docs/preview.md",
+              "status": "renamed",
+              "additions": 3,
+              "deletions": 3,
+              "changes": 6,
+              "previous_filename": "old/docs.md",
+              "patch": "@@ -3,3 +3,3 @@\n-old\n+new\n same\n same\n@@ -23,2 +23,2 @@\n-old\n-old\n+new\n+new\n\\ No newline at end of file"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/11/commits?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "1100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "author": {
+                "login": "octocat"
+              },
+              "commit": {
+                "message": "Tidy the docs preview",
+                "author": {
+                  "date": "2026-09-19T09:00:00Z"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/commits/1100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/check-runs?per_page=100",
+          "status": 200,
+          "json": {
+            "total_count": 2,
+            "check_runs": [
+              {
+                "id": 90110,
+                "name": "build",
+                "head_sha": "1100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "status": "completed",
+                "conclusion": "success",
+                "html_url": "https://github.com/octo-org/octo-repo/actions/runs/90110",
+                "started_at": "2026-09-20T09:00:00Z",
+                "completed_at": "2026-09-20T09:10:00Z"
+              },
+              {
+                "id": 90111,
+                "name": "docs-preview",
+                "head_sha": "1100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "status": "completed",
+                "conclusion": "failure",
+                "html_url": "https://github.com/octo-org/octo-repo/actions/runs/90111",
+                "started_at": "2026-09-20T09:00:00Z",
+                "completed_at": "2026-09-20T09:10:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/commits/1100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/status?per_page=100",
+          "status": 200,
+          "json": {
+            "state": "pending",
+            "statuses": [],
+            "sha": "1100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "total_count": 0,
+            "repository": {
+              "full_name": "octo-org/octo-repo"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/12",
+          "status": 200,
+          "json": {
+            "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/12",
+            "id": 2100000012,
+            "number": 12,
+            "state": "open",
+            "locked": false,
+            "title": "Bump the version",
+            "user": {
+              "login": "hubot",
+              "type": "User"
+            },
+            "body": "1.2.3 to 1.2.4.",
+            "labels": [],
+            "assignees": [],
+            "requested_reviewers": [],
+            "requested_teams": [],
+            "created_at": "2026-09-19T10:00:00Z",
+            "updated_at": "2026-09-19T10:30:00Z",
+            "closed_at": null,
+            "merged_at": null,
+            "draft": false,
+            "html_url": "https://github.com/octo-org/octo-repo/pull/12",
+            "head": {
+              "label": "octo-org:change-12",
+              "ref": "change-12",
+              "sha": "1200aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "base": {
+              "label": "octo-org:main",
+              "ref": "main",
+              "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "repo": {
+                "full_name": "octo-org/octo-repo"
+              }
+            },
+            "merged": false,
+            "mergeable": null,
+            "mergeable_state": "unknown",
+            "merged_by": null,
+            "merge_commit_sha": "cccccccccccccccccccccccccccccccccccccc12",
+            "comments": 0,
+            "review_comments": 0,
+            "commits": 1,
+            "additions": 1,
+            "deletions": 1,
+            "changed_files": 1
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/12/reviews?per_page=100&page=1",
+          "status": 200,
+          "json": []
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/12/files?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "dddddddddddddddddddddddddddddddddddddddd",
+              "filename": "VERSION",
+              "status": "modified",
+              "additions": 1,
+              "deletions": 1,
+              "changes": 2,
+              "patch": "missing hunk header\n+not an edit"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/12/commits?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "1200aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "author": {
+                "login": "hubot"
+              },
+              "commit": {
+                "message": "Bump the version",
+                "author": {
+                  "date": "2026-09-19T10:30:00Z"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/commits/1200aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/check-runs?per_page=100",
+          "status": 200,
+          "json": {
+            "total_count": 1,
+            "check_runs": [
+              {
+                "id": 90120,
+                "name": "build",
+                "head_sha": "1200aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "status": "completed",
+                "conclusion": "success",
+                "html_url": "https://github.com/octo-org/octo-repo/actions/runs/90120",
+                "started_at": "2026-09-20T09:00:00Z",
+                "completed_at": "2026-09-20T09:10:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/commits/1200aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/status?per_page=100",
+          "status": 200,
+          "json": {
+            "state": "pending",
+            "statuses": [],
+            "sha": "1200aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "total_count": 0,
+            "repository": {
+              "full_name": "octo-org/octo-repo"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/9",
+          "status": 200,
+          "json": {
+            "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/9",
+            "id": 2100000009,
+            "number": 9,
+            "state": "open",
+            "locked": false,
+            "title": "Document the build flags, fixes #12",
+            "user": {
+              "login": "hubot",
+              "type": "User"
+            },
+            "body": "Each flag the build reads, with its default.",
+            "labels": [],
+            "assignees": [],
+            "requested_reviewers": [],
+            "requested_teams": [],
+            "created_at": "2026-07-28T08:00:00Z",
+            "updated_at": "2026-08-01T08:00:00Z",
+            "closed_at": null,
+            "merged_at": null,
+            "draft": false,
+            "html_url": "https://github.com/octo-org/octo-repo/pull/9",
+            "head": {
+              "label": "octo-org:change-9",
+              "ref": "change-9",
+              "sha": "0900aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "base": {
+              "label": "octo-org:main",
+              "ref": "main",
+              "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "repo": {
+                "full_name": "octo-org/octo-repo"
+              }
+            },
+            "merged": false,
+            "mergeable": true,
+            "mergeable_state": "clean",
+            "merged_by": null,
+            "merge_commit_sha": "cccccccccccccccccccccccccccccccccccccc09",
+            "comments": 0,
+            "review_comments": 0,
+            "commits": 1,
+            "additions": 40,
+            "deletions": 0,
+            "changed_files": 1
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/9/reviews?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "id": 80000900,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "Clear.",
+              "state": "APPROVED",
+              "html_url": "https://github.com/octo-org/octo-repo/pull/9#pullrequestreview-80000900",
+              "submitted_at": "2026-08-01T08:00:00Z",
+              "commit_id": "0900aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/9/files?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "dddddddddddddddddddddddddddddddddddddddd",
+              "filename": "docs/build.md",
+              "status": "added",
+              "additions": 40,
+              "deletions": 0,
+              "changes": 40,
+              "patch": "@@ -1 +1 @@\n+only a partial patch"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/9/commits?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "0900aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "author": {
+                "login": "hubot"
+              },
+              "commit": {
+                "message": "Document the build flags, fixes #12",
+                "author": {
+                  "date": "2026-08-01T08:00:00Z"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/commits/0900aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/check-runs?per_page=100",
+          "status": 403,
+          "json": {
+            "message": "Resource not accessible by personal access token"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/commits/0900aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/status?per_page=100",
+          "status": 200,
+          "json": {
+            "state": "success",
+            "statuses": [
+              {
+                "context": "ci/docs",
+                "state": "success",
+                "target_url": "https://ci.example.test/9/ci/docs",
+                "description": "invented"
+              }
+            ],
+            "sha": "0900aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "total_count": 1,
+            "repository": {
+              "full_name": "octo-org/octo-repo"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "warnings": [],
+        "views": {
+          "github_pulls_ready": {
+            "rows": 0
+          },
+          "github_pulls_blocked": {
+            "rows": 0
+          },
+          "github_pulls_pulls": {
+            "rows": 3,
+            "contains": [
+              {
+                "number": 9,
+                "queue": "verify",
+                "check_runs_denied": true,
+                "ci": "incomplete"
+              },
+              {
+                "number": 11,
+                "queue": "verify",
+                "ci": "failing",
+                "patches_complete": true
+              },
+              {
+                "number": 12,
+                "queue": "verify",
+                "mergeable": "unknown"
+              }
+            ]
+          },
+          "github_pulls_touching('old/docs.md')": {
+            "rows": 1,
+            "contains": [
+              {
+                "number": 11
+              }
+            ]
+          },
+          "github_pulls_edits": {
+            "rows": 5,
+            "contains": [
+              {
+                "number": 11,
+                "side": "added",
+                "indexed_path": "docs/preview.md",
+                "first_line": 23,
+                "last_line": 24,
+                "partial": false
+              },
+              {
+                "number": 11,
+                "side": "removed",
+                "indexed_path": "old/docs.md",
+                "first_line": 3,
+                "last_line": 3,
+                "partial": false
+              },
+              {
+                "number": 9,
+                "partial": true
+              }
+            ]
+          }
+        },
+        "paths": {
+          "pulls/9.rqlobject": {
+            "contains": [
+              "GitHub denied access to check runs"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+package:
+  id: RepoQL.Connectors.GitHub.Pulls.Webhooks
+  version: 1.0.0-preview.1
+  authors: RepoQL
+scheme: github-pulls
+title: GitHub pull requests with webhooks
+summary: Accept signed GitHub events through an uplink. Find open pull requests that touch your code, review requests, merge blockers and recent merges. Reads one GitHub repository per import.
+calls: [parse, fetch, analyze, render, mapEvent]
+recordsVersion: 2
+uri:
+  example: github-pulls://octo-org/octo-repo
+fetchIntervalSeconds: 900
+fullFetchIntervalSeconds: 86400
+# Leave room for long paths and multi-byte review text in a single pull request.
+maxValueBytes: 131072
+network:
+  hosts:
+    - url: https://api.github.com/repos/**
+      note: Reads repository metadata, pull requests, reviews, comments, commits, changed files and patches, check runs and commit statuses with GET requests.
+      auth: [{ bearer: GITHUB_TOKEN }]
+  requestsPerMinute: 60
+secrets:
+  - name: GITHUB_TOKEN
+    note: Select the repositories to import. Grant read access to pull requests and commit statuses. A GitHub App can also grant Checks read access. Denied check runs are marked explicitly.
+    link: https://github.com/settings/personal-access-tokens
+  - name: GITHUB_WEBHOOK_SECRET
+    note: Shared HMAC secret for GitHub deliveries to this installation. Set the same secret on each subscribed repository.
+    link: https://docs.github.com/en/webhooks/using-webhooks/creating-webhooks
+events:
+  webhook:
+    signature: { scheme: hmac-sha256, secret: GITHUB_WEBHOOK_SECRET, header: X-Hub-Signature-256, prefix: sha256= }
+    headers: [X-GitHub-Event]

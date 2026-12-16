@@ -1,0 +1,159 @@
+{
+  "description": "A full fetch publishes the listing before GitHub interrupts the first detail request.",
+  "import": "github-pulls://octo-org/octo-repo",
+  "generations": [
+    {
+      "name": "The list is available before detail requests finish",
+      "clock": "2026-09-20T12:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 200,
+          "json": {
+            "full_name": "octo-org/octo-repo",
+            "default_branch": "main"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls?state=all&sort=updated&direction=desc&per_page=1",
+          "status": 200,
+          "json": [
+            {
+              "updated_at": "2026-09-19T08:00:00Z"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls?state=open&sort=created&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "number": 9,
+              "state": "open",
+              "title": "Document the build flags, fixes #12",
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [],
+              "created_at": "2026-07-28T08:00:00Z",
+              "updated_at": "2026-08-01T08:00:00Z",
+              "closed_at": null,
+              "merged_at": null,
+              "draft": false,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/9",
+              "head": {
+                "label": "octo-org:change-9",
+                "ref": "change-9",
+                "sha": "0900aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "base": {
+                "label": "octo-org:main",
+                "ref": "main",
+                "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "repo": {
+                  "full_name": "octo-org/octo-repo"
+                }
+              }
+            },
+            {
+              "number": 8,
+              "state": "open",
+              "title": "Rewrite the lexer",
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [],
+              "created_at": "2026-09-18T08:00:00Z",
+              "updated_at": "2026-09-19T08:00:00Z",
+              "closed_at": null,
+              "merged_at": null,
+              "draft": true,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/8",
+              "head": {
+                "label": "octo-org:change-8",
+                "ref": "change-8",
+                "sha": "0800aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "base": {
+                "label": "octo-org:main",
+                "ref": "main",
+                "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "repo": {
+                  "full_name": "octo-org/octo-repo"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "number": 6,
+              "state": "closed",
+              "title": "Add a fuzz target for the parser",
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [],
+              "created_at": "2026-09-10T08:00:00Z",
+              "updated_at": "2026-09-18T09:00:00Z",
+              "closed_at": "2026-09-18T09:00:00Z",
+              "merged_at": "2026-09-18T09:00:00Z",
+              "draft": false,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/6",
+              "head": {
+                "label": "octo-org:change-6",
+                "ref": "change-6",
+                "sha": "0600aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "base": {
+                "label": "octo-org:main",
+                "ref": "main",
+                "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "repo": {
+                  "full_name": "octo-org/octo-repo"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/8",
+          "status": 503,
+          "json": {
+            "message": "Unavailable"
+          }
+        }
+      ],
+      "expect": {
+        "failed": true,
+        "paths": {
+          "overview.md": {
+            "contains": [
+              "2 open · 2 awaiting analysis",
+              "drafts: 1",
+              "merged: 1",
+              "ready: null",
+              "blocked: null",
+              "verify: null"
+            ]
+          },
+          "open.md": {
+            "contains": [
+              "Not yet analyzed (2)",
+              "2 open · 2 awaiting analysis"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

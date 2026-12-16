@@ -1,0 +1,6 @@
+dist/
+.repoql/cache/
+*.nupkg
+repoql-connector.d.ts
+tsconfig.json
+.DS_Store
