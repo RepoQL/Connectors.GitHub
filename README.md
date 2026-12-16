@@ -1,5 +1,7 @@
 # GitHub connectors for RepoQL
 
+[Pull requests](connectors/pulls) · [Issues](connectors/issues) · [Build and fork](CONTRIBUTING.md)
+
 Before you edit a file, find out who else is changing it.
 
 ```sql
@@ -37,6 +39,20 @@ FROM github_pulls_callers('Parser.ReadToken');
 
 Read the caller and its patch together. The connector matches edited lines against the current index, which can be ahead of or behind the PR. [See which files and concepts apply](connectors/pulls/help/asking.md#follow-a-change).
 
+## Issues
+
+[Install and use the connector](connectors/issues) · [Query examples](connectors/issues/help/asking.md) · [Webhook setup](connectors/issues/help/webhooks.md)
+
+Use `RepoQL.Connectors.GitHub.Issues` for polling or `RepoQL.Connectors.GitHub.Issues.Webhooks` for signed updates between polls. Both serve `github-issues://` and need Issues read access. Install either alongside the pull request connector.
+
+In the [issue example](connectors/issues/suite.example.json), bug #5 needs an owner. In the pull request example, #7 proposes a fix. With both imports indexed, follow that link by URL, even across repositories.
+
+```sql
+SELECT number, title, pr_repository, pr_number, pr_state, pr_uri
+FROM github_issues_pull_requests
+WHERE repository = 'octo-org/octo-repo' AND number = 5;
+```
+
 ## Try it offline
 
 From a checkout with [RepoQL](https://github.com/RepoQL/RepoQL) installed, run the example without a token or a GitHub connection.
@@ -50,4 +66,4 @@ Open `dist/example/workspace/open.md` from the repository root. The test also ru
 
 ## Fork a connector
 
-Copy [connectors/pulls](connectors/pulls) with the [MIT licence](LICENSE). The package contains the compiled connector, SQL and help. Each import teaches the agent nine concepts and five vocabulary entries. The folder also includes the TypeScript and fixtures, so you can change how the queue works and replay the same example. [Build, test and package](CONTRIBUTING.md).
+Copy [connectors/pulls](connectors/pulls) or [connectors/issues](connectors/issues) with the [MIT licence](LICENSE). The package contains the compiled connector, SQL and help. Pull requests teach nine concepts and five vocabulary entries. Issues teach six concepts and four terms. The folder also includes the TypeScript and fixtures, so you can change how the queue works and replay the same example. [Build, test and package](CONTRIBUTING.md).

@@ -7,27 +7,40 @@ import { replay, stage } from './package.ts';
 import { install } from './runtime.ts';
 import { sha256 } from './tools.ts';
 
-const read = (p: string) => readFileSync('connectors/pulls/' + p, 'utf8');
+const read = (p: string, folder = 'pulls') => readFileSync('connectors/' + folder + '/' + p, 'utf8');
 
-test('polling needs neither an inbound URL nor a signing key', () => {
-  const polling = read('manifest.yaml');
-  const webhook = read('manifest.webhooks.yaml');
-  assert.doesNotMatch(polling, /webhook|mapEvent/i);
-  assert.match(webhook, /scheme: hmac-sha256, secret: GITHUB_WEBHOOK_SECRET, header: X-Hub-Signature-256, prefix: sha256=/);
-  assert.equal(polling.slice(polling.indexOf('recordsVersion:')),
-    webhook.slice(webhook.indexOf('recordsVersion:'), webhook.indexOf('  - name: GITHUB_WEBHOOK_SECRET')));
-  assert.equal(polling.match(/^  version: .+$/m)?.[0], webhook.match(/^  version: .+$/m)?.[0]);
-});
+for (const [folder, targets] of [['pulls', 4], ['issues', 3]] as const) {
+  test(folder + ' polling needs neither an inbound URL nor a signing key', () => {
+    const polling = read('manifest.yaml', folder);
+    const webhook = read('manifest.webhooks.yaml', folder);
+    assert.doesNotMatch(polling, /webhook|mapEvent/i);
+    assert.match(webhook, /scheme: hmac-sha256, secret: GITHUB_WEBHOOK_SECRET, header: X-Hub-Signature-256, prefix: sha256=/);
+    assert.equal(polling.slice(polling.indexOf('recordsVersion:')),
+      webhook.slice(webhook.indexOf('recordsVersion:'), webhook.indexOf('  - name: GITHUB_WEBHOOK_SECRET')));
+    assert.equal(polling.match(/^  version: .+$/m)?.[0], webhook.match(/^  version: .+$/m)?.[0]);
+  });
 
-test('deliveries exercise every targeted refresh exactly once', () => {
-  const suite = read('suite.json');
-  const events = read('events.json');
-  const data = JSON.parse(replay(suite, events));
-  const steps = data.generations.filter((g: { pass: string }) => g.pass === 'events');
-  assert.equal(steps.length, 4);
-  assert(steps.every((g: { events: unknown[] }) => g.events.length && !('keys' in g)));
-  assert.throws(() => replay(suite, '{}'));
-  assert.throws(() => replay(suite, JSON.stringify({ ...JSON.parse(events), extra: [] })));
+  test(folder + ' deliveries exercise every targeted refresh exactly once', () => {
+    const suite = read('suite.json', folder);
+    const events = read('events.json', folder);
+    const data = JSON.parse(replay(suite, events));
+    const steps = data.generations.filter((g: { pass: string }) => g.pass === 'events');
+    assert.equal(steps.length, targets);
+    assert(steps.every((g: { events: unknown[] }) => g.events.length && !('keys' in g)));
+    assert.throws(() => replay(suite, '{}'));
+    assert.throws(() => replay(suite, JSON.stringify({ ...JSON.parse(events), extra: [] })));
+  });
+}
+
+test('the two offline examples share an issue while the issue list also contains the PR', () => {
+  const inputs = (folder: string) => JSON.parse(read('suite.example.json', folder)).generations[0].interactions;
+  const issues = inputs('issues').find((i: { url: string }) => i.url.includes('/issues?state=open')).json;
+  const pull = inputs('pulls').find((i: { url: string }) => i.url.endsWith('/pulls/7')).json;
+  assert.equal(issues.find((i: { number: number }) => i.number === 7).html_url, pull.html_url);
+  assert(issues.find((i: { number: number }) => i.number === 7).pull_request);
+  const issue = issues.find((i: { number: number }) => i.number === 5);
+  assert.equal(issue.html_url, pull.html_url.replace('/pull/7', '/issues/5'));
+  assert.match(pull.body, /(?:fixes|closes|resolves) #5/i);
 });
 
 test('both packages expose the same queries on either graph catalog', t => {

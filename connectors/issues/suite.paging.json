@@ -1,0 +1,1630 @@
+{
+  "description": "Synthetic GitHub REST shapes. No live repositories, accounts or tokens.",
+  "import": "github-issues://octo-org/octo-repo",
+  "generations": [
+    {
+      "name": "A full page of PRs cannot hide the next issue. Keep the newest fifty messages across a page boundary.",
+      "clock": "2026-09-20T12:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo",
+          "status": 200,
+          "json": {
+            "full_name": "octo-org/octo-repo",
+            "has_issues": true
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=open&sort=created&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "number": 100,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/100"
+              }
+            },
+            {
+              "number": 101,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/101"
+              }
+            },
+            {
+              "number": 102,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/102"
+              }
+            },
+            {
+              "number": 103,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/103"
+              }
+            },
+            {
+              "number": 104,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/104"
+              }
+            },
+            {
+              "number": 105,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/105"
+              }
+            },
+            {
+              "number": 106,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/106"
+              }
+            },
+            {
+              "number": 107,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/107"
+              }
+            },
+            {
+              "number": 108,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/108"
+              }
+            },
+            {
+              "number": 109,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/109"
+              }
+            },
+            {
+              "number": 110,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/110"
+              }
+            },
+            {
+              "number": 111,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/111"
+              }
+            },
+            {
+              "number": 112,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/112"
+              }
+            },
+            {
+              "number": 113,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/113"
+              }
+            },
+            {
+              "number": 114,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/114"
+              }
+            },
+            {
+              "number": 115,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/115"
+              }
+            },
+            {
+              "number": 116,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/116"
+              }
+            },
+            {
+              "number": 117,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/117"
+              }
+            },
+            {
+              "number": 118,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/118"
+              }
+            },
+            {
+              "number": 119,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/119"
+              }
+            },
+            {
+              "number": 120,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/120"
+              }
+            },
+            {
+              "number": 121,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/121"
+              }
+            },
+            {
+              "number": 122,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/122"
+              }
+            },
+            {
+              "number": 123,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/123"
+              }
+            },
+            {
+              "number": 124,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/124"
+              }
+            },
+            {
+              "number": 125,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/125"
+              }
+            },
+            {
+              "number": 126,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/126"
+              }
+            },
+            {
+              "number": 127,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/127"
+              }
+            },
+            {
+              "number": 128,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/128"
+              }
+            },
+            {
+              "number": 129,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/129"
+              }
+            },
+            {
+              "number": 130,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/130"
+              }
+            },
+            {
+              "number": 131,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/131"
+              }
+            },
+            {
+              "number": 132,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/132"
+              }
+            },
+            {
+              "number": 133,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/133"
+              }
+            },
+            {
+              "number": 134,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/134"
+              }
+            },
+            {
+              "number": 135,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/135"
+              }
+            },
+            {
+              "number": 136,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/136"
+              }
+            },
+            {
+              "number": 137,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/137"
+              }
+            },
+            {
+              "number": 138,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/138"
+              }
+            },
+            {
+              "number": 139,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/139"
+              }
+            },
+            {
+              "number": 140,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/140"
+              }
+            },
+            {
+              "number": 141,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/141"
+              }
+            },
+            {
+              "number": 142,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/142"
+              }
+            },
+            {
+              "number": 143,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/143"
+              }
+            },
+            {
+              "number": 144,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/144"
+              }
+            },
+            {
+              "number": 145,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/145"
+              }
+            },
+            {
+              "number": 146,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/146"
+              }
+            },
+            {
+              "number": 147,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/147"
+              }
+            },
+            {
+              "number": 148,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/148"
+              }
+            },
+            {
+              "number": 149,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/149"
+              }
+            },
+            {
+              "number": 150,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/150"
+              }
+            },
+            {
+              "number": 151,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/151"
+              }
+            },
+            {
+              "number": 152,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/152"
+              }
+            },
+            {
+              "number": 153,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/153"
+              }
+            },
+            {
+              "number": 154,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/154"
+              }
+            },
+            {
+              "number": 155,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/155"
+              }
+            },
+            {
+              "number": 156,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/156"
+              }
+            },
+            {
+              "number": 157,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/157"
+              }
+            },
+            {
+              "number": 158,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/158"
+              }
+            },
+            {
+              "number": 159,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/159"
+              }
+            },
+            {
+              "number": 160,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/160"
+              }
+            },
+            {
+              "number": 161,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/161"
+              }
+            },
+            {
+              "number": 162,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/162"
+              }
+            },
+            {
+              "number": 163,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/163"
+              }
+            },
+            {
+              "number": 164,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/164"
+              }
+            },
+            {
+              "number": 165,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/165"
+              }
+            },
+            {
+              "number": 166,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/166"
+              }
+            },
+            {
+              "number": 167,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/167"
+              }
+            },
+            {
+              "number": 168,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/168"
+              }
+            },
+            {
+              "number": 169,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/169"
+              }
+            },
+            {
+              "number": 170,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/170"
+              }
+            },
+            {
+              "number": 171,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/171"
+              }
+            },
+            {
+              "number": 172,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/172"
+              }
+            },
+            {
+              "number": 173,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/173"
+              }
+            },
+            {
+              "number": 174,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/174"
+              }
+            },
+            {
+              "number": 175,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/175"
+              }
+            },
+            {
+              "number": 176,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/176"
+              }
+            },
+            {
+              "number": 177,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/177"
+              }
+            },
+            {
+              "number": 178,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/178"
+              }
+            },
+            {
+              "number": 179,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/179"
+              }
+            },
+            {
+              "number": 180,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/180"
+              }
+            },
+            {
+              "number": 181,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/181"
+              }
+            },
+            {
+              "number": 182,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/182"
+              }
+            },
+            {
+              "number": 183,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/183"
+              }
+            },
+            {
+              "number": 184,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/184"
+              }
+            },
+            {
+              "number": 185,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/185"
+              }
+            },
+            {
+              "number": 186,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/186"
+              }
+            },
+            {
+              "number": 187,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/187"
+              }
+            },
+            {
+              "number": 188,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/188"
+              }
+            },
+            {
+              "number": 189,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/189"
+              }
+            },
+            {
+              "number": 190,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/190"
+              }
+            },
+            {
+              "number": 191,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/191"
+              }
+            },
+            {
+              "number": 192,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/192"
+              }
+            },
+            {
+              "number": 193,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/193"
+              }
+            },
+            {
+              "number": 194,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/194"
+              }
+            },
+            {
+              "number": 195,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/195"
+              }
+            },
+            {
+              "number": 196,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/196"
+              }
+            },
+            {
+              "number": 197,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/197"
+              }
+            },
+            {
+              "number": 198,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/198"
+              }
+            },
+            {
+              "number": 199,
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/199"
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=open&sort=created&direction=asc&per_page=100&page=2",
+          "status": 200,
+          "json": [
+            {
+              "number": 5,
+              "title": "Parser overflows on deeply nested lists",
+              "html_url": "https://github.com/octo-org/octo-repo/issues/5",
+              "user": {
+                "login": "octocat"
+              },
+              "state": "open",
+              "state_reason": null,
+              "locked": false,
+              "labels": [
+                {
+                  "name": "bug"
+                },
+                {
+                  "name": "area: parser"
+                }
+              ],
+              "assignees": [],
+              "milestone": {
+                "number": 3,
+                "title": "Parser 2.0",
+                "due_on": "2026-10-01T00:00:00Z"
+              },
+              "comments": 101,
+              "created_at": "2026-09-01T12:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z",
+              "closed_at": null,
+              "body": "A deeply nested input can overflow the stack.",
+              "type": {
+                "name": "Bug"
+              },
+              "sub_issues_summary": {
+                "total": 3,
+                "completed": 1
+              },
+              "issue_dependencies_summary": {
+                "blocked_by": 1,
+                "blocking": 0
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues/5/comments?per_page=100&page=2",
+          "status": 200,
+          "json": [
+            {
+              "id": 101,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "newest",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues/5/comments?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "id": 1,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 1",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 2,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 2",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 3,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 3",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 4,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 4",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 5,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 5",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 6,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 6",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 7,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 7",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 8,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 8",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 9,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 9",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 10,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 10",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 11,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 11",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 12,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 12",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 13,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 13",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 14,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 14",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 15,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 15",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 16,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 16",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 17,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 17",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 18,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 18",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 19,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 19",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 20,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 20",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 21,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 21",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 22,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 22",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 23,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 23",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 24,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 24",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 25,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 25",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 26,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 26",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 27,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 27",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 28,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 28",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 29,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 29",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 30,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 30",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 31,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 31",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 32,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 32",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 33,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 33",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 34,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 34",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 35,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 35",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 36,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 36",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 37,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 37",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 38,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 38",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 39,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 39",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 40,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 40",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 41,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 41",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 42,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 42",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 43,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 43",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 44,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 44",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 45,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 45",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 46,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 46",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 47,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 47",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 48,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 48",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 49,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 49",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 50,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 50",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 51,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 51",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 52,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 52",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 53,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 53",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 54,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 54",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 55,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 55",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 56,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 56",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 57,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 57",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 58,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 58",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 59,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 59",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 60,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 60",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 61,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 61",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 62,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 62",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 63,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 63",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 64,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 64",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 65,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 65",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 66,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 66",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 67,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 67",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 68,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 68",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 69,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 69",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 70,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 70",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 71,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 71",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 72,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 72",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 73,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 73",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 74,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 74",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 75,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 75",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 76,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 76",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 77,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 77",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 78,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 78",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 79,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 79",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 80,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 80",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 81,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 81",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 82,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 82",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 83,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 83",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 84,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 84",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 85,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 85",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 86,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 86",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 87,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 87",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 88,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 88",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 89,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 89",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 90,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 90",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 91,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 91",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 92,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 92",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 93,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 93",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 94,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 94",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 95,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 95",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 96,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 96",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 97,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 97",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 98,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 98",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 99,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 99",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 100,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "message 100",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=closed&sort=updated&direction=asc&since=2026-08-21T12:00:00Z&per_page=100&page=1",
+          "status": 200,
+          "json": []
+        }
+      ],
+      "expect": {
+        "views": {
+          "github_issues_comments": {
+            "rows": 50,
+            "contains": [
+              {
+                "comment_id": 52
+              },
+              {
+                "comment_id": 101
+              }
+            ]
+          },
+          "github_issues_issues": {
+            "rows": 1,
+            "contains": [
+              {
+                "number": 5,
+                "comments_complete": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

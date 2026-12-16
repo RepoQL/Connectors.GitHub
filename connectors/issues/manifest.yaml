@@ -1,0 +1,25 @@
+package:
+  id: RepoQL.Connectors.GitHub.Issues
+  version: 1.0.0-preview.1
+  authors: RepoQL
+scheme: github-issues
+title: GitHub issues
+summary: Triage open issues, follow discussions and find pull requests that propose a fix. Reads one GitHub repository per import.
+calls: [parse, fetch, render]
+recordsVersion: 1
+uri:
+  example: github-issues://octo-org/octo-repo
+fetchIntervalSeconds: 900
+fullFetchIntervalSeconds: 86400
+# Issue descriptions and comment excerpts have separate size limits.
+maxValueBytes: 131072
+network:
+  hosts:
+    - url: https://api.github.com/repos/**
+      note: Reads repository metadata, issue listings, individual issues and issue comments with GET requests. Listings can include pull requests, which the connector skips.
+      auth: [{ bearer: GITHUB_TOKEN }]
+  requestsPerMinute: 60
+secrets:
+  - name: GITHUB_TOKEN
+    note: Select the repositories to import. Grant read access to Issues. Use a separate token from the one for pull requests if you want independent access controls.
+    link: https://github.com/settings/personal-access-tokens
