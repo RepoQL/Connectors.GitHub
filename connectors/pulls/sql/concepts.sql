@@ -2,7 +2,7 @@
 macro (repo_name, pull_number) table
 WITH rules AS (
   SELECT uri, headline, unnest(string_split(json_extract_string(properties, '$.frontmatter.relevance'), ';')) AS pattern
-  FROM node WHERE kind = 'document' AND starts_with(uri, 'concept:///')
+  FROM Files WHERE starts_with(uri, 'concept:///')
 )
 SELECT DISTINCT f.repository, f.number, f.file_uri, f.node_uri, c.uri AS concept_uri, c.headline, trim(c.pattern) AS pattern
 FROM github_pulls_indexed f JOIN rules c ON matches_glob(f.file_uri, trim(c.pattern))

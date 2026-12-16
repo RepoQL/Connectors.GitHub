@@ -5,5 +5,4 @@ WITH paths AS (
   FROM github_pulls_changes
 )
 SELECT p.*, f.uri AS file_uri
-FROM paths p JOIN Filesystems m ON lower(m.id) = 'github.com/' || lower(p.repository)
-JOIN Files f ON f.uri = m.uri || p.indexed_path
+FROM paths p JOIN Files f ON f.mount_id = 'github.com/' || lower(p.repository) AND f.path = p.indexed_path

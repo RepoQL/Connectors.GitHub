@@ -52,13 +52,13 @@ It stages each manifest separately, checks the source example, builds the packag
 
 ### Choose the host catalog
 
-The pinned CLI and verification packages use the original catalog (`Filesystems`, `edge`). For a development host with `Files.mount_id` and `Edges`, build with the CLI from that host's version of RepoQL.
+The published packages use RepoQL 2.0 (`Files.mount_id` and `Edges`). To build for the original catalog (`Filesystems` and `edge`), use the matching 1.7.27 CLI.
 
 ```sh
-RQL=/path/to/rql node scripts/package.ts --graph-v2
+RQL=/path/to/rql node scripts/package.ts --graph-v1
 ```
 
-The script substitutes [four graph queries](connectors/pulls/graph/v2) in a temporary directory before testing and packing both variants. The import URI, query names and fixtures stay the same. Keep packages built for different catalogs in separate directories. They share a preview version.
+The script substitutes [four graph queries](connectors/pulls/graph/v1) in a temporary directory before testing and packing both variants. The import URI, query names and fixtures stay the same. Keep packages built for different catalogs in separate directories. They share a preview version.
 
 ## Fork or add a connector
 
@@ -68,7 +68,7 @@ A new folder supplies a manifest, connector, README, help, SQL, a small `suite.e
 
 ## Release and feed
 
-Verification produces packages for review. Neither pushes nor tags publish them. To distribute a version, use the verified **main** build, enable immutable releases, attach the packages and `SHA256SUMS` to a draft GitHub release and review it before publication. Keep previous releases available. Each package name and version must be unique.
+Verification produces packages for review. Neither pushes nor tags publish them. Enable immutable releases. When verification succeeds on **main**, run **Prepare a release draft** on that commit. It checks the package versions and checksums and attaches the verified build to a draft. Review the files and edit the release notes before publishing it on GitHub. Keep previous releases available. Each package name and version must be unique.
 
 Choose **GitHub Actions** as the Pages source. Manually run **Rebuild the connector feed** on main after publishing a release. The workflow reads published packages, requires immutable releases, compares the bytes to both the GitHub digest and checksum file, rebuilds the NuGet v3 feed with RepoQL and checks its contents. Only the deployment job gets Pages write access. A fork uses its own owner and repository for the feed URL.
 

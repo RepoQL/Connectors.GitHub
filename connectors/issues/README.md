@@ -4,7 +4,7 @@ Find open bugs without an owner, see what is blocking a milestone and read the d
 
 ## Try the example
 
-Run this in the connector directory with RepoQL installed. No token or network access is needed.
+Run this in the connector directory with RepoQL 2.0 installed. No token or network access is needed.
 
 ```sh
 rql connector test connector.ts --fixtures suite.example.json --workspace-out ./dist/example
@@ -14,16 +14,16 @@ Open `dist/example/workspace/triage.md`. Bug #5 has one blocker and no assignee.
 
 ## Install
 
-Get the packages from a [verification build](https://github.com/RepoQL/Connectors.GitHub/actions/workflows/verify.yml) or [build your own](../../CONTRIBUTING.md). Verify the SHA-256 checksums. The polling package works on a laptop. Use the [webhook package](help/webhooks.md) on an uplink if you need faster updates.
+For a laptop, install the polling package from the [public feed](https://repoql.github.io/Connectors.GitHub/index.json). You can also [download the packages and checksums](https://github.com/RepoQL/Connectors.GitHub/releases/tag/v1.0.0-preview.1) or [build your own](../../CONTRIBUTING.md).
 
 ```sh
-rql connector install ./RepoQL.Connectors.GitHub.Issues.1.0.0-preview.1.nupkg
+rql connector install RepoQL.Connectors.GitHub.Issues --source https://repoql.github.io/Connectors.GitHub/index.json --version 1.0.0-preview.1
 rql connector secret set github-issues GITHUB_TOKEN
 rql import github-issues://octo-org/octo-repo
 rql import list
 ```
 
-Use GitHub’s exact owner and repository spelling. Enter the token at the prompt. Repeat the import command for each additional repository.
+Use GitHub’s exact owner and repository spelling. Enter the token at the prompt. Repeat the import command for each additional repository. For event-driven refreshes on an uplink, use the [webhook package](help/webhooks.md).
 
 ## Find the next issue to pick up
 

@@ -4,7 +4,7 @@ Find the pull requests changing a file, see who was asked to review them and fol
 
 ## Try the example
 
-In this folder, with RepoQL 1.7.27, run the following command. The example uses synthetic GitHub records and needs no credentials.
+In this folder, with RepoQL 2.0, run the following command. The example uses synthetic GitHub records and needs no credentials.
 
 ```sh
 rql connector test connector.ts --fixtures suite.example.json --workspace-out ./dist/example
@@ -14,10 +14,10 @@ Read `dist/example/workspace/open.md`. Pull request #7 fixes a stack overflow. T
 
 ## Install
 
-Get the packages from a successful [verification build](https://github.com/RepoQL/Connectors.GitHub/actions/workflows/verify.yml) or [build them locally](../../CONTRIBUTING.md). Check the downloaded files against `SHA256SUMS` before installing. From the directory containing the packages, choose the polling version for a laptop.
+For a laptop, install the polling package from the [public feed](https://repoql.github.io/Connectors.GitHub/index.json). You can also [download the packages and checksums](https://github.com/RepoQL/Connectors.GitHub/releases/tag/v1.0.0-preview.1) or [build your own](../../CONTRIBUTING.md).
 
 ```sh
-rql connector install ./RepoQL.Connectors.GitHub.Pulls.1.0.0-preview.1.nupkg
+rql connector install RepoQL.Connectors.GitHub.Pulls --source https://repoql.github.io/Connectors.GitHub/index.json --version 1.0.0-preview.1
 rql connector secret set github-pulls GITHUB_TOKEN
 rql import github-pulls://octo-org/octo-repo
 rql import list
