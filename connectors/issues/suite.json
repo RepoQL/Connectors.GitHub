@@ -1,0 +1,882 @@
+{
+  "description": "Synthetic GitHub REST shapes. No live repositories, accounts or tokens.",
+  "import": "github-issues://octo-org/octo-repo",
+  "generations": [
+    {
+      "name": "A bug needs an owner and has one blocker. The closing PR is a separate import.",
+      "clock": "2026-09-20T12:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo",
+          "status": 200,
+          "json": {
+            "full_name": "octo-org/octo-repo",
+            "has_issues": true
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=open&sort=created&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "number": 5,
+              "title": "Parser overflows on deeply nested lists",
+              "html_url": "https://github.com/octo-org/octo-repo/issues/5",
+              "user": {
+                "login": "octocat"
+              },
+              "state": "open",
+              "state_reason": null,
+              "locked": false,
+              "labels": [
+                {
+                  "name": "bug"
+                },
+                {
+                  "name": "area: parser"
+                }
+              ],
+              "assignees": [],
+              "milestone": {
+                "number": 3,
+                "title": "Parser 2.0",
+                "due_on": "2026-10-01T00:00:00Z"
+              },
+              "comments": 2,
+              "created_at": "2026-09-01T12:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z",
+              "closed_at": null,
+              "body": "A deeply nested input can overflow the stack.",
+              "type": {
+                "name": "Bug"
+              },
+              "sub_issues_summary": {
+                "total": 3,
+                "completed": 1
+              },
+              "issue_dependencies_summary": {
+                "blocked_by": 1,
+                "blocking": 0
+              }
+            },
+            {
+              "number": 7,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/7",
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/7"
+              },
+              "comments": 2
+            },
+            {
+              "number": 6,
+              "title": "Document nesting limits",
+              "html_url": "https://github.com/octo-org/octo-repo/issues/6",
+              "user": {
+                "login": "octocat"
+              },
+              "state": "open",
+              "state_reason": null,
+              "locked": false,
+              "labels": [
+                "documentation"
+              ],
+              "assignees": [
+                {
+                  "login": "monalisa"
+                }
+              ],
+              "milestone": null,
+              "comments": 0,
+              "created_at": "2026-09-01T12:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z",
+              "closed_at": null,
+              "body": "Add a small parser example."
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues/5/comments?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "id": 51,
+              "user": {
+                "login": "monalisa"
+              },
+              "body": "Can you share a small example?",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 52,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "It fails at depth 4096.",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=closed&sort=updated&direction=asc&since=2026-08-21T12:00:00Z&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "number": 4,
+              "title": "Raise the default recursion limit",
+              "html_url": "https://github.com/octo-org/octo-repo/issues/4",
+              "user": null,
+              "state": "closed",
+              "state_reason": "not_planned",
+              "locked": true,
+              "labels": [],
+              "assignees": [],
+              "milestone": null,
+              "comments": 0,
+              "created_at": "2026-09-01T12:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z",
+              "closed_at": "2026-09-19T10:00:00Z",
+              "body": null
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "collections": {
+          "issues": 3,
+          "comments": 1
+        },
+        "warnings": [],
+        "concepts": 6,
+        "terms": 4,
+        "paths": {
+          "overview.md": {
+            "contains": [
+              "2 open · 3 indexed · 0 conversations pending"
+            ]
+          },
+          "open.md": {
+            "contains": [
+              "Parser overflows",
+              "Document nesting limits"
+            ]
+          },
+          "triage.md": {
+            "contains": [
+              "Unassigned",
+              "blocked by 1"
+            ]
+          },
+          "issues/5.rqlobject": {
+            "contains": [
+              "It fails at depth 4096.",
+              "1 of 3 sub-issues complete"
+            ]
+          }
+        },
+        "views": {
+          "github_issues_issues": {
+            "rows": 3,
+            "contains": [
+              {
+                "number": 4,
+                "state": "closed",
+                "reason": "not_planned"
+              },
+              {
+                "number": 5,
+                "blocked_by": 1,
+                "issue_type": "Bug",
+                "comments_complete": true
+              }
+            ]
+          },
+          "github_issues_open": {
+            "rows": 2
+          },
+          "github_issues_triage": {
+            "rows": 1,
+            "contains": [
+              {
+                "number": 5,
+                "unassigned": true,
+                "unlabelled": false
+              }
+            ]
+          },
+          "github_issues_comments": {
+            "rows": 2,
+            "contains": [
+              {
+                "comment_id": 52,
+                "body": "It fails at depth 4096."
+              }
+            ]
+          },
+          "github_issues_pull_requests": {
+            "rows": 0
+          },
+          "github_issues_assigned_to('@MonaLisa')": {
+            "rows": 1
+          },
+          "github_issues_labelled('Area: parser')": {
+            "rows": 1
+          },
+          "github_issues_milestones": {
+            "rows": 1,
+            "contains": [
+              {
+                "milestone_number": 3,
+                "blocked_issues": 1,
+                "unassigned_issues": 1
+              }
+            ]
+          },
+          "github_issues_stale(999999)": {
+            "rows": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Polling retries a limited comment read and refreshes the owner",
+      "clock": "2026-09-20T12:05:00Z",
+      "pass": "incremental",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=all&sort=updated&direction=asc&since=2026-09-20T11:59:00Z&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "number": 7,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/7",
+              "pull_request": {
+                "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/7"
+              },
+              "comments": 2
+            },
+            {
+              "number": 5,
+              "title": "Parser overflows on deeply nested lists",
+              "html_url": "https://github.com/octo-org/octo-repo/issues/5",
+              "user": {
+                "login": "octocat"
+              },
+              "state": "open",
+              "state_reason": null,
+              "locked": false,
+              "labels": [
+                {
+                  "name": "bug"
+                },
+                {
+                  "name": "area: parser"
+                }
+              ],
+              "assignees": [
+                {
+                  "login": "hubot"
+                }
+              ],
+              "milestone": {
+                "number": 3,
+                "title": "Parser 2.0",
+                "due_on": "2026-10-01T00:00:00Z"
+              },
+              "comments": 2,
+              "created_at": "2026-09-01T12:00:00Z",
+              "updated_at": "2026-09-20T12:04:00Z",
+              "closed_at": null,
+              "body": "A deeply nested input can overflow the stack.",
+              "type": {
+                "name": "Bug"
+              },
+              "sub_issues_summary": {
+                "total": 3,
+                "completed": 1
+              },
+              "issue_dependencies_summary": {
+                "blocked_by": 0,
+                "blocking": 1
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues/5/comments?per_page=100&page=1",
+          "status": 403,
+          "headers": {
+            "retry-after": "2"
+          },
+          "json": {
+            "message": "Rate limited"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues/5/comments?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "id": 51,
+              "user": {
+                "login": "monalisa"
+              },
+              "body": "Can you share a small example?",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 52,
+              "user": {
+                "login": "octocat"
+              },
+              "body": "It fails at depth 4096.",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "views": {
+          "github_issues_triage": {
+            "rows": 0
+          },
+          "github_issues_assigned_to('hubot')": {
+            "rows": 1
+          },
+          "github_issues_comments": {
+            "rows": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "A same-second comment edit refreshes the issue",
+      "clock": "2026-09-20T12:06:00Z",
+      "pass": "keys",
+      "keys": [
+        "5"
+      ],
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues/5",
+          "status": 200,
+          "json": {
+            "number": 5,
+            "title": "Parser overflows on deeply nested lists",
+            "html_url": "https://github.com/octo-org/octo-repo/issues/5",
+            "user": {
+              "login": "octocat"
+            },
+            "state": "open",
+            "state_reason": null,
+            "locked": false,
+            "labels": [
+              {
+                "name": "bug"
+              },
+              {
+                "name": "area: parser"
+              }
+            ],
+            "assignees": [
+              {
+                "login": "hubot"
+              }
+            ],
+            "milestone": {
+              "number": 3,
+              "title": "Parser 2.0",
+              "due_on": "2026-10-01T00:00:00Z"
+            },
+            "comments": 2,
+            "created_at": "2026-09-01T12:00:00Z",
+            "updated_at": "2026-09-20T12:04:00Z",
+            "closed_at": null,
+            "body": "A deeply nested input can overflow the stack.",
+            "type": {
+              "name": "Bug"
+            },
+            "sub_issues_summary": {
+              "total": 3,
+              "completed": 1
+            },
+            "issue_dependencies_summary": {
+              "blocked_by": 0,
+              "blocking": 1
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues/5/comments?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "id": 51,
+              "user": {
+                "login": "monalisa"
+              },
+              "body": "Can you share a small example?",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            },
+            {
+              "id": 52,
+              "user": null,
+              "body": "Corrected depth 2048.",
+              "created_at": "2026-09-19T10:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "views": {
+          "github_issues_comments": {
+            "rows": 2,
+            "contains": [
+              {
+                "comment_id": 52,
+                "body": "Corrected depth 2048."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "An issues delivery updates its target",
+      "clock": "2026-09-20T12:13:00Z",
+      "pass": "keys",
+      "keys": [
+        "6"
+      ],
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues/6",
+          "status": 200,
+          "json": {
+            "number": 6,
+            "title": "Document nesting limits",
+            "html_url": "https://github.com/octo-org/octo-repo/issues/6",
+            "user": {
+              "login": "octocat"
+            },
+            "state": "open",
+            "state_reason": null,
+            "locked": true,
+            "labels": [
+              "documentation"
+            ],
+            "assignees": [
+              {
+                "login": "monalisa"
+              }
+            ],
+            "milestone": null,
+            "comments": 0,
+            "created_at": "2026-09-01T12:00:00Z",
+            "updated_at": "2026-09-20T12:12:00Z",
+            "closed_at": null,
+            "body": "Add a small parser example."
+          }
+        }
+      ],
+      "expect": {
+        "views": {
+          "github_issues_open": {
+            "contains": [
+              {
+                "number": 6,
+                "locked": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Deliveries leave the polling cursor alone. Deleted comments disappear.",
+      "clock": "2026-09-20T12:15:00Z",
+      "pass": "incremental",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=all&sort=updated&direction=asc&since=2026-09-20T12:04:00Z&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "number": 5,
+              "title": "Parser overflows on deeply nested lists",
+              "html_url": "https://github.com/octo-org/octo-repo/issues/5",
+              "user": {
+                "login": "octocat"
+              },
+              "state": "closed",
+              "state_reason": "completed",
+              "locked": false,
+              "labels": [
+                {
+                  "name": "bug"
+                },
+                {
+                  "name": "area: parser"
+                }
+              ],
+              "assignees": [
+                {
+                  "login": "hubot"
+                }
+              ],
+              "milestone": {
+                "number": 3,
+                "title": "Parser 2.0",
+                "due_on": "2026-10-01T00:00:00Z"
+              },
+              "comments": 0,
+              "created_at": "2026-09-01T12:00:00Z",
+              "updated_at": "2026-09-20T12:10:00Z",
+              "closed_at": "2026-09-20T12:10:00Z",
+              "body": "A deeply nested input can overflow the stack.",
+              "type": {
+                "name": "Bug"
+              },
+              "sub_issues_summary": {
+                "total": 3,
+                "completed": 1
+              },
+              "issue_dependencies_summary": {
+                "blocked_by": 0,
+                "blocking": 1
+              }
+            },
+            {
+              "number": 6,
+              "title": "Document nesting limits",
+              "html_url": "https://github.com/octo-org/octo-repo/issues/6",
+              "user": {
+                "login": "octocat"
+              },
+              "state": "open",
+              "state_reason": null,
+              "locked": true,
+              "labels": [
+                "documentation"
+              ],
+              "assignees": [
+                {
+                  "login": "monalisa"
+                }
+              ],
+              "milestone": null,
+              "comments": 0,
+              "created_at": "2026-09-01T12:00:00Z",
+              "updated_at": "2026-09-20T12:12:00Z",
+              "closed_at": null,
+              "body": "Add a small parser example."
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "views": {
+          "github_issues_comments": {
+            "rows": 0
+          },
+          "github_issues_open": {
+            "rows": 1
+          },
+          "github_issues_issues": {
+            "contains": [
+              {
+                "number": 5,
+                "reason": "completed"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "A missing webhook target cannot retire records",
+      "clock": "2026-09-20T12:16:00Z",
+      "pass": "keys",
+      "keys": [
+        "4"
+      ],
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues/4",
+          "status": 404,
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      ],
+      "expect": {
+        "collections": {
+          "issues": 3
+        }
+      }
+    },
+    {
+      "name": "An incomplete full listing cannot prune the last published issues",
+      "clock": "2026-09-21T12:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo",
+          "status": 200,
+          "json": {
+            "full_name": "octo-org/octo-repo",
+            "has_issues": true
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=open&sort=created&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "number": 6,
+              "title": "Document nesting limits",
+              "html_url": "https://github.com/octo-org/octo-repo/issues/6",
+              "user": {
+                "login": "octocat"
+              },
+              "state": "open",
+              "state_reason": null,
+              "locked": true,
+              "labels": [
+                "documentation"
+              ],
+              "assignees": [
+                {
+                  "login": "monalisa"
+                }
+              ],
+              "milestone": null,
+              "comments": 0,
+              "created_at": "2026-09-01T12:00:00Z",
+              "updated_at": "2026-09-20T12:12:00Z",
+              "closed_at": null,
+              "body": "Add a small parser example."
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=closed&sort=updated&direction=asc&since=2026-08-22T12:00:00Z&per_page=100&page=1",
+          "status": 503,
+          "json": {
+            "message": "Unavailable"
+          }
+        }
+      ],
+      "expect": {
+        "failed": true,
+        "collections": {
+          "issues": 3
+        }
+      }
+    },
+    {
+      "name": "A complete listing removes retired issues",
+      "clock": "2026-09-21T12:01:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo",
+          "status": 200,
+          "json": {
+            "full_name": "octo-org/octo-repo",
+            "has_issues": true
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=open&sort=created&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "number": 6,
+              "title": "Document nesting limits",
+              "html_url": "https://github.com/octo-org/octo-repo/issues/6",
+              "user": {
+                "login": "octocat"
+              },
+              "state": "open",
+              "state_reason": null,
+              "locked": true,
+              "labels": [
+                "documentation"
+              ],
+              "assignees": [
+                {
+                  "login": "monalisa"
+                }
+              ],
+              "milestone": null,
+              "comments": 0,
+              "created_at": "2026-09-01T12:00:00Z",
+              "updated_at": "2026-09-20T12:12:00Z",
+              "closed_at": null,
+              "body": "Add a small parser example."
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=closed&sort=updated&direction=asc&since=2026-08-22T12:01:00Z&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "number": 5,
+              "title": "Parser overflows on deeply nested lists",
+              "html_url": "https://github.com/octo-org/octo-repo/issues/5",
+              "user": {
+                "login": "octocat"
+              },
+              "state": "closed",
+              "state_reason": "completed",
+              "locked": false,
+              "labels": [
+                {
+                  "name": "bug"
+                },
+                {
+                  "name": "area: parser"
+                }
+              ],
+              "assignees": [
+                {
+                  "login": "hubot"
+                }
+              ],
+              "milestone": {
+                "number": 3,
+                "title": "Parser 2.0",
+                "due_on": "2026-10-01T00:00:00Z"
+              },
+              "comments": 0,
+              "created_at": "2026-09-01T12:00:00Z",
+              "updated_at": "2026-09-20T12:10:00Z",
+              "closed_at": "2026-09-20T12:10:00Z",
+              "body": "A deeply nested input can overflow the stack.",
+              "type": {
+                "name": "Bug"
+              },
+              "sub_issues_summary": {
+                "total": 3,
+                "completed": 1
+              },
+              "issue_dependencies_summary": {
+                "blocked_by": 0,
+                "blocking": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "collections": {
+          "issues": 2
+        },
+        "views": {
+          "github_issues_issues": {
+            "rows": 2
+          },
+          "github_issues_open": {
+            "rows": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "Malformed issue data fails before reconciliation",
+      "clock": "2026-09-22T12:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo",
+          "status": 200,
+          "json": {
+            "full_name": "octo-org/octo-repo",
+            "has_issues": true
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues?state=open&sort=created&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "number": 5,
+              "title": "Parser overflows on deeply nested lists",
+              "html_url": "https://github.com/another/repo/issues/5",
+              "user": {
+                "login": "octocat"
+              },
+              "state": "open",
+              "state_reason": null,
+              "locked": false,
+              "labels": [
+                {
+                  "name": "bug"
+                },
+                {
+                  "name": "area: parser"
+                }
+              ],
+              "assignees": [],
+              "milestone": {
+                "number": 3,
+                "title": "Parser 2.0",
+                "due_on": "2026-10-01T00:00:00Z"
+              },
+              "comments": 2,
+              "created_at": "2026-09-01T12:00:00Z",
+              "updated_at": "2026-09-19T10:00:00Z",
+              "closed_at": null,
+              "body": "A deeply nested input can overflow the stack.",
+              "type": {
+                "name": "Bug"
+              },
+              "sub_issues_summary": {
+                "total": 3,
+                "completed": 1
+              },
+              "issue_dependencies_summary": {
+                "blocked_by": 1,
+                "blocking": 0
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "failed": true,
+        "collections": {
+          "issues": 2
+        }
+      }
+    }
+  ]
+}
