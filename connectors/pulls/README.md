@@ -1,0 +1,46 @@
+# GitHub pull requests
+
+Find the pull requests changing a file, see who was asked to review them and follow each failed check to GitHub. The connector reads one repository per import. It never posts comments, approves work or merges branches.
+
+## Try the example
+
+In this folder, with RepoQL 1.7.27, run the following command. The example uses synthetic GitHub records and needs no credentials.
+
+```sh
+rql connector test connector.ts --fixtures suite.example.json --workspace-out ./dist/example
+```
+
+Read `dist/example/workspace/open.md`. Pull request #7 fixes a stack overflow. The lexer rewrite in #8 touches the same file. That gives you a reason to coordinate with monalisa before merging either change. Only GitHub can tell you whether they conflict.
+
+## Install
+
+Download a verified package from [Releases](https://github.com/RepoQL/Connectors.GitHub/releases) when available, or [build both packages](../../CONTRIBUTING.md). From the directory containing the packages, choose the polling version for a laptop.
+
+```sh
+rql connector install ./RepoQL.Connectors.GitHub.Pulls.1.0.0-preview.1.nupkg
+rql connector secret set github-pulls GITHUB_TOKEN
+rql import github-pulls://octo-org/octo-repo
+rql import list
+```
+
+Replace `octo-org/octo-repo` with the exact owner and repository spelling on GitHub. Enter the token at the secret prompt. Repeat only the import command to add another repository. For event-driven refreshes, use the [webhook package](help/webhooks.md) instead.
+
+### Access and retention
+
+- Scope a [fine-grained token](https://github.com/settings/personal-access-tokens) to the repositories you need. Give it read access to **Pull requests** and **Commit statuses**. GitHub grants metadata access automatically.
+- GitHub lists **Checks** read access for [GitHub App tokens](https://docs.github.com/en/rest/checks/runs#list-check-runs-for-a-git-reference). If GitHub explicitly denies check runs to your token, the import marks the gap. `check_runs_denied` stays visible even when a commit status shows a failure. Renew expiring credentials with the same secret command.
+- RepoQL attaches the shared token to GET requests under `https://api.github.com/repos/`. The connector requests no local folders or model calls. GitHub can include patches in file responses. The connector discards the patches and stores names, change types and line counts.
+- People with access to the index may see private titles, descriptions, reviews, branch names, paths and check links. RepoQL's own indexing settings still apply. Review access before sharing a workspace.
+- Each full refresh reconciles open PRs, including drafts, and those closed or merged within the previous 30 days. The import omits discussion comments, inline review threads, commit lists and diffs. To stop indexing a repository, use `rql import remove github-pulls://octo-org/octo-repo` with your actual URI.
+
+## First query
+
+Ask your agent which open changes affect a directory and who might need to coordinate.
+
+```sql
+SELECT repository, number, title, author, paths, waiting_on, url
+FROM github_pulls_touching('src/parser')
+WHERE state IN ('open', 'draft');
+```
+
+Read `overview.md` at the import root for the latest full refresh, `open.md` for the queue and `merged.md` for recent changes. The [query guide](help/asking.md) explains evidence, limits and refresh timing.

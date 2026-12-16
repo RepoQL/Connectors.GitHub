@@ -1,0 +1,513 @@
+{
+  "import": "github-pulls://octo-org/octo-repo",
+  "generations": [
+    {
+      "name": "A stack overflow fix and a lexer rewrite share parse.c",
+      "clock": "2026-09-20T12:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 200,
+          "json": {
+            "id": 1296269,
+            "name": "octo-repo",
+            "full_name": "octo-org/octo-repo",
+            "private": false,
+            "html_url": "https://github.com/octo-org/octo-repo",
+            "default_branch": "main"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls?state=all&sort=updated&direction=desc&per_page=1",
+          "status": 200,
+          "json": [
+            {
+              "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/7",
+              "id": 2100000007,
+              "number": 7,
+              "state": "open",
+              "locked": false,
+              "title": "Fix the parser stack overflow",
+              "user": {
+                "login": "octocat",
+                "type": "User"
+              },
+              "body": "Deep nesting no longer exhausts the parser stack.\r\n\r\nFixes #5.",
+              "labels": [
+                {
+                  "name": "bug"
+                }
+              ],
+              "assignees": [
+                {
+                  "login": "octocat"
+                }
+              ],
+              "requested_reviewers": [
+                {
+                  "login": "hubot"
+                }
+              ],
+              "requested_teams": [
+                {
+                  "slug": "core"
+                }
+              ],
+              "created_at": "2026-09-17T08:00:00Z",
+              "updated_at": "2026-09-20T10:00:00Z",
+              "closed_at": null,
+              "merged_at": null,
+              "draft": false,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/7",
+              "head": {
+                "label": "octo-org:change-7",
+                "ref": "change-7",
+                "sha": "0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "base": {
+                "label": "octo-org:main",
+                "ref": "main",
+                "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "repo": {
+                  "full_name": "octo-org/octo-repo"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls?state=open&sort=created&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/7",
+              "id": 2100000007,
+              "number": 7,
+              "state": "open",
+              "locked": false,
+              "title": "Fix the parser stack overflow",
+              "user": {
+                "login": "octocat",
+                "type": "User"
+              },
+              "body": "Deep nesting no longer exhausts the parser stack.\r\n\r\nFixes #5.",
+              "labels": [
+                {
+                  "name": "bug"
+                }
+              ],
+              "assignees": [
+                {
+                  "login": "octocat"
+                }
+              ],
+              "requested_reviewers": [
+                {
+                  "login": "hubot"
+                }
+              ],
+              "requested_teams": [
+                {
+                  "slug": "core"
+                }
+              ],
+              "created_at": "2026-09-17T08:00:00Z",
+              "updated_at": "2026-09-20T10:00:00Z",
+              "closed_at": null,
+              "merged_at": null,
+              "draft": false,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/7",
+              "head": {
+                "label": "octo-org:change-7",
+                "ref": "change-7",
+                "sha": "0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "base": {
+                "label": "octo-org:main",
+                "ref": "main",
+                "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "repo": {
+                  "full_name": "octo-org/octo-repo"
+                }
+              }
+            },
+            {
+              "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/8",
+              "id": 2100000008,
+              "number": 8,
+              "state": "open",
+              "locked": false,
+              "title": "Rewrite the lexer",
+              "user": {
+                "login": "monalisa",
+                "type": "User"
+              },
+              "body": "Not ready yet.",
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [],
+              "requested_teams": [],
+              "created_at": "2026-09-18T08:00:00Z",
+              "updated_at": "2026-09-19T08:00:00Z",
+              "closed_at": null,
+              "merged_at": null,
+              "draft": true,
+              "html_url": "https://github.com/octo-org/octo-repo/pull/8",
+              "head": {
+                "label": "octo-org:change-8",
+                "ref": "change-8",
+                "sha": "0800aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "base": {
+                "label": "octo-org:main",
+                "ref": "main",
+                "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "repo": {
+                  "full_name": "octo-org/octo-repo"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=1",
+          "status": 200,
+          "json": []
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/7",
+          "status": 200,
+          "json": {
+            "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/7",
+            "id": 2100000007,
+            "number": 7,
+            "state": "open",
+            "locked": false,
+            "title": "Fix the parser stack overflow",
+            "user": {
+              "login": "octocat",
+              "type": "User"
+            },
+            "body": "Deep nesting no longer exhausts the parser stack.\r\n\r\nFixes #5.",
+            "labels": [
+              {
+                "name": "bug"
+              }
+            ],
+            "assignees": [
+              {
+                "login": "octocat"
+              }
+            ],
+            "requested_reviewers": [
+              {
+                "login": "hubot"
+              }
+            ],
+            "requested_teams": [
+              {
+                "slug": "core"
+              }
+            ],
+            "created_at": "2026-09-17T08:00:00Z",
+            "updated_at": "2026-09-20T10:00:00Z",
+            "closed_at": null,
+            "merged_at": null,
+            "draft": false,
+            "html_url": "https://github.com/octo-org/octo-repo/pull/7",
+            "head": {
+              "label": "octo-org:change-7",
+              "ref": "change-7",
+              "sha": "0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "base": {
+              "label": "octo-org:main",
+              "ref": "main",
+              "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "repo": {
+                "full_name": "octo-org/octo-repo"
+              }
+            },
+            "merged": false,
+            "mergeable": true,
+            "mergeable_state": "blocked",
+            "merged_by": null,
+            "merge_commit_sha": "cccccccccccccccccccccccccccccccccccccc07",
+            "comments": 0,
+            "review_comments": 0,
+            "commits": 1,
+            "additions": 42,
+            "deletions": 10,
+            "changed_files": 2
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/7/reviews?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "id": 80000700,
+              "user": {
+                "login": "hubot"
+              },
+              "body": "Why a fixed depth?",
+              "state": "COMMENTED",
+              "html_url": "https://github.com/octo-org/octo-repo/pull/7#pullrequestreview-80000700",
+              "submitted_at": "2026-09-19T09:00:00Z",
+              "commit_id": "0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/7/files?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "dddddddddddddddddddddddddddddddddddddddd",
+              "filename": "src/parser/parse.c",
+              "status": "modified",
+              "additions": 30,
+              "deletions": 10,
+              "changes": 40
+            },
+            {
+              "sha": "dddddddddddddddddddddddddddddddddddddddd",
+              "filename": "tests/parser/deep.js",
+              "status": "added",
+              "additions": 12,
+              "deletions": 0,
+              "changes": 12
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/commits/0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/check-runs?per_page=100",
+          "status": 200,
+          "json": {
+            "total_count": 2,
+            "check_runs": [
+              {
+                "id": 90070,
+                "name": "build",
+                "head_sha": "0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "status": "completed",
+                "conclusion": "failure",
+                "html_url": "https://github.com/octo-org/octo-repo/actions/runs/90070",
+                "started_at": "2026-09-20T09:00:00Z",
+                "completed_at": "2026-09-20T09:10:00Z"
+              },
+              {
+                "id": 90071,
+                "name": "lint",
+                "head_sha": "0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "status": "completed",
+                "conclusion": "success",
+                "html_url": "https://github.com/octo-org/octo-repo/actions/runs/90071",
+                "started_at": "2026-09-20T09:00:00Z",
+                "completed_at": "2026-09-20T09:10:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/commits/0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/status?per_page=100",
+          "status": 200,
+          "json": {
+            "state": "pending",
+            "statuses": [],
+            "sha": "0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "total_count": 0,
+            "repository": {
+              "full_name": "octo-org/octo-repo"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/8",
+          "status": 200,
+          "json": {
+            "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/8",
+            "id": 2100000008,
+            "number": 8,
+            "state": "open",
+            "locked": false,
+            "title": "Rewrite the lexer",
+            "user": {
+              "login": "monalisa",
+              "type": "User"
+            },
+            "body": "Not ready yet.",
+            "labels": [],
+            "assignees": [],
+            "requested_reviewers": [],
+            "requested_teams": [],
+            "created_at": "2026-09-18T08:00:00Z",
+            "updated_at": "2026-09-19T08:00:00Z",
+            "closed_at": null,
+            "merged_at": null,
+            "draft": true,
+            "html_url": "https://github.com/octo-org/octo-repo/pull/8",
+            "head": {
+              "label": "octo-org:change-8",
+              "ref": "change-8",
+              "sha": "0800aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "base": {
+              "label": "octo-org:main",
+              "ref": "main",
+              "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "repo": {
+                "full_name": "octo-org/octo-repo"
+              }
+            },
+            "merged": false,
+            "mergeable": true,
+            "mergeable_state": "draft",
+            "merged_by": null,
+            "merge_commit_sha": "cccccccccccccccccccccccccccccccccccccc08",
+            "comments": 0,
+            "review_comments": 0,
+            "commits": 1,
+            "additions": 204,
+            "deletions": 154,
+            "changed_files": 2
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/8/reviews?per_page=100&page=1",
+          "status": 200,
+          "json": []
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/8/files?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "dddddddddddddddddddddddddddddddddddddddd",
+              "filename": "src/parser/lex.c",
+              "status": "modified",
+              "additions": 200,
+              "deletions": 150,
+              "changes": 350
+            },
+            {
+              "sha": "dddddddddddddddddddddddddddddddddddddddd",
+              "filename": "src/parser/parse.c",
+              "status": "modified",
+              "additions": 4,
+              "deletions": 4,
+              "changes": 8
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/commits/0800aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/check-runs?per_page=100",
+          "status": 200,
+          "json": {
+            "total_count": 1,
+            "check_runs": [
+              {
+                "id": 90080,
+                "name": "build",
+                "head_sha": "0800aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "status": "completed",
+                "conclusion": "success",
+                "html_url": "https://github.com/octo-org/octo-repo/actions/runs/90080",
+                "started_at": "2026-09-20T09:00:00Z",
+                "completed_at": "2026-09-20T09:10:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/commits/0800aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/status?per_page=100",
+          "status": 200,
+          "json": {
+            "state": "pending",
+            "statuses": [],
+            "sha": "0800aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "total_count": 0,
+            "repository": {
+              "full_name": "octo-org/octo-repo"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "collections": {
+          "pulls": 2,
+          "due": 0
+        },
+        "warnings": [],
+        "paths": {
+          "open.md": {
+            "contains": [
+              "Shares files with [#8]",
+              "CI failing",
+              "Review requested from hubot"
+            ]
+          }
+        },
+        "views": {
+          "github_pulls_overlaps('octo-org/octo-repo', 7)": {
+            "rows": 1,
+            "contains": [
+              {
+                "number": 8,
+                "author": "monalisa",
+                "state": "draft",
+                "shared_paths": [
+                  "src/parser/parse.c"
+                ]
+              }
+            ]
+          },
+          "github_pulls_touching('src/parser/parse.c')": {
+            "rows": 2,
+            "contains": [
+              {
+                "number": 7,
+                "queue": "blocked",
+                "author": "octocat",
+                "ci": "failing"
+              },
+              {
+                "number": 8,
+                "state": "draft",
+                "author": "monalisa",
+                "ci": "passing"
+              }
+            ]
+          },
+          "github_pulls_attention": {
+            "contains": [
+              {
+                "number": 7,
+                "detail": "build",
+                "target": "run-1"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

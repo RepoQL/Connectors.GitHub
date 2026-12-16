@@ -1,0 +1,47 @@
+# Working on GitHub connectors
+
+Start in [connectors/pulls](connectors/pulls). The connector has no npm dependencies. Use [Node.js](.node-version) and the [pinned RepoQL CLI](scripts/repoql.lock.json) to reproduce CI.
+
+## Follow a file
+
+Run the [example](connectors/pulls/suite.example.json) from the repository root.
+
+```sh
+rql connector test connectors/pulls/connector.ts --fixtures connectors/pulls/suite.example.json --workspace-out dist/example
+```
+
+Open `dist/example/workspace/open.md`. Find the link from the parser fix to the lexer rewrite. Trace it through [connector.ts](connectors/pulls/connector.ts).
+
+| Boundary | What to look for |
+| --- | --- |
+| `fetch` | The listing queues work. Details, reviews, paths and checks have independent records. A rate limit preserves the cursor. A full pass retires missing PRs only after all pages succeed. |
+| `analyze` | `overlapsOf` joins paths within one repository. `statusOf` separates the merge state from possible explanations and suggested follow-ups. |
+| `render` | `pullObject` links the PR to its files and neighbours. Parent objects keep counts so their size stays bounded as more PRs arrive. |
+| [touching.sql](connectors/pulls/sql/touching.sql) | The query matches whole path components and either side of a rename. [overlaps.sql](connectors/pulls/sql/overlaps.sql) lists every shared current path. |
+
+Try changing the second PR's file name in a copy of the example. The overlap assertion should fail while the review still exists. Keep a small test for the question your fork answers.
+
+## Check a change
+
+```sh
+node --test scripts/*.test.ts
+rql connector test connectors/pulls/connector.ts --fixtures connectors/pulls/suite.json
+```
+
+The [main suite](connectors/pulls/suite.json) uses synthetic values shaped like [GitHub REST responses](https://docs.github.com/en/rest/pulls/pulls). The webhook package replays its targeted refreshes through [recorded event shapes](connectors/pulls/events.json). The test kit starts after transport authentication. It cannot prove public delivery or signature validation.
+
+## Build both packages
+
+Commit the source you want to identify in the package metadata. Move any previous packages out of `dist`, then run the following command from a checkout with a GitHub origin.
+
+```sh
+node scripts/package.ts
+```
+
+It stages each manifest separately, checks the source example, builds the package, inspects its contents and runs the suites against the package. Find the two `.nupkg` files and `SHA256SUMS` in `dist`. For a single polling build while iterating, run `rql connector pack connectors/pulls/connector.ts --out dist`.
+
+## Fork or add a connector
+
+Copy one directory under `connectors/` and keep the MIT licence. Choose unique package IDs in the manifests. Use a different scheme if both connectors should coexist. Update the URI literals, SQL prefixes, help and fixtures with it. Start at **Customise here** for retention and display limits. Increase `recordsVersion` when older stored rows lack data the new code needs.
+
+A new folder supplies a manifest, connector, README, help, SQL, a small `suite.example.json` and a full `suite.json`. Verification discovers the folder automatically. Keep network grants in the manifests and secrets out of source, tests and logs.
