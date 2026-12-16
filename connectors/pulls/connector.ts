@@ -11,6 +11,7 @@
 //   /pulls?state=all&sort=updated&direction=desc&per_page=100 any other pass: what changed since the watermark
 //   /pulls/<n>                                               one pull request: how it merges, who merged it, its size
 //   /pulls/<n>/reviews, /pulls/<n>/files                     its reviews, and the files it changes
+//   /pulls/<n>/commits, /pulls/<n>/comments, /issues/<n>/comments   commits, inline replies and conversation
 //   /commits/<head sha>/check-runs (each page, CHECK_PAGES at most), /commits/<head sha>/status
 //                                                            the checks and statuses of an open one's head commit
 //
@@ -19,6 +20,9 @@
 //   pulls     what the pull request is: title, state, people, branches, size, when it opened, merged or closed
 //   reviews   the reviews given, the newest REVIEWS of them
 //   paths     the files it changes, the first PATHS of them
+//   enriched  the head for which we have fetched the newer collections, including during an upgrade
+//   context   commits and comments at this head, with reply and review identifiers
+//   patches   unified patches and the runs of changed lines, by file
 //   checks    whether an open one can merge now: GitHub's mergeable state, its checks and statuses, and since when
 //   due       the pull requests whose detail a pass still owes; a pass ends only when none is left
 //   state     since: the watermark; repo: the default branch; copy: when the last full pass began
@@ -39,7 +43,7 @@
 // GitHub moves a pull request's updated_at when it is edited, pushed to, reviewed or commented on, but not when a check
 // finishes or its base branch moves. So checks are read again for every open pull request on each full pass, on each
 // pass while they are pending (for a day at most), and whenever GitHub posts a check or status event.
-import { Connector, InvalidImport, RateLimited, canonicalAddress, key, markdown, rqlObject, utf8Size, type ChangePage, type Changes, type CloudEvent, type EventOutcome, type FetchResult, type ImportTarget, type ImportUri, type Json } from 'repoql:connector';
+import { Connector, InvalidImport, RateLimited, canonicalAddress, key, markdown, rqlObject, utf8Size, type ChangePage, type Changes, type CloudEvent, type EventOutcome, type FetchResult, type ImportTarget, type ImportUri, type Json, type RqlObjectNode } from 'repoql:connector';
 
 // Customise here. Change the history window, text limits or file budget for your team.
 // If a change needs more data from GitHub, raise recordsVersion in both manifests.
@@ -53,6 +57,14 @@ const BODY = 16_000;
 const REVIEW_BODY = 400;
 const REVIEWS = 50;
 const PATHS = 300;
+const COMMENTS = 100;
+const COMMITS = 250;
+const COMMENT_BODY = 1800;
+const COMMIT_MESSAGE = 500;
+// Leave room for metadata below maxValueBytes. The three context collections share one record.
+const PATCH_BYTES = 108_000;
+const FILE_PATCH_BYTES = 32_000;
+const CONTEXT_BYTES = 36_000; // each of discussion, inline and commits
 
 // GitHub pagination and record limits.
 const PAGE_SIZE = 100;
@@ -118,6 +130,19 @@ interface Review { id: number; reviewer: string | null; state: string; submitted
 interface Reviews { reviews: Review[]; total: number; decisions: Review[] }
 interface PathChange { path: string; status: string; additions: number; deletions: number; previous: string | null }
 interface Paths { paths: PathChange[]; complete: boolean }
+interface Patch { path: string; previous: string | null; body: string; ranges: number[][]; partial: boolean }
+interface Patches { items: Patch[]; complete: boolean }
+interface Message {
+  id: number; author: string | null; body: string; cut: boolean; url: string; created: string;
+  thread: number | null; reply: number | null; review: number | null; path: string | null;
+  side: string | null; line: number | null; original_line: number | null; commit: string | null;
+}
+interface Revision { sha: string; author: string | null; message: string; cut: boolean; date: string | null }
+interface Selection<T> { items: T[]; total: number; complete: boolean }
+interface Context {
+  head: string; updated: string;
+  discussion: Selection<Message>; inline: Selection<Message>; commits: Selection<Revision>;
+}
 interface Run { name: string; status: string; conclusion: string | null; url: string | null }
 interface Status { context: string; state: string; url: string | null }
 interface Checks {
@@ -230,6 +255,41 @@ function body(event: CloudEvent): any {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return JSON.parse(decodeURIComponent(escape(binary)));
+}
+
+// Only +/- lines count. Each tuple is [old first, old last, new first, new last], inclusive.
+// A zero pair means no lines on that side. Never treat context or a hunk heading as an edit.
+function patchOf(file: PathChange, raw: string, room: number): Patch | undefined {
+  const ranges: number[][] = [];
+  let old = 0, next = 0, removed = 0, added = 0, inHunk = false, partial = false;
+  let bytes = 0;
+  const lines: string[] = [];
+  for (const line of raw.split('\n')) {
+    const header = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+    const cost = utf8Size(line) + 1;
+    if (bytes + cost > room) { partial = true; break; }
+    if (header) {
+      old = Number(header[1]); next = Number(header[2]); inHunk = true;
+    } else if (!inHunk) return undefined;
+    else if (line.startsWith(' ')) { old++; next++; }
+    else if (line.startsWith('-') || line.startsWith('+')) {
+      const side = line[0] === '-' ? 0 : 2;
+      const n = side === 0 ? old++ : next++;
+      if (!Number.isSafeInteger(n) || n <= 0) { partial = true; break; }
+      if (side === 0) removed++; else added++;
+      const last = ranges[ranges.length - 1];
+      if (last && last[side] && last[side + 1] === n - 1) last[side + 1] = n;
+      else {
+        const span = [0, 0, 0, 0]; span[side] = span[side + 1] = n;
+        ranges.push(span); bytes += 42;
+      }
+    } else if (line !== '' && !line.startsWith('\\')) { partial = true; break; }
+    bytes += cost;
+    lines.push(line);
+  }
+  if (!lines.length) return undefined;
+  return { path: file.path, previous: file.previous, body: lines.join('\n'), ranges,
+    partial: partial || removed !== file.deletions || added !== file.additions };
 }
 
 export default class GitHubPulls extends Connector {
@@ -363,13 +423,18 @@ export default class GitHubPulls extends Connector {
   private keepListed(pulls: Pull[], unmoved: Due | undefined): void {
     const keys = pulls.map(pull => String(pull.number));
     const kept = this.db.getMany<Pull>('pulls', keys);
+    // On upgrade, older rows can have the same updated_at but no review context.
+    const enriched = this.db.getMany<string>('enriched', keys);
+    this.db.touch('enriched', keys);
     const due = this.db.getMany<Due>('due', keys);
     this.db.touch('reviews', keys);
     this.db.touch('paths', keys);
+    this.db.touch('context', keys);
+    this.db.touch('patches', keys);
     this.db.touch('checks', keys);
     for (const pull of pulls) {
       const key = String(pull.number), before = kept[key];
-      if (moved(before, pull)) {
+      if (moved(before, pull) || enriched[key] !== pull.head_sha) {
         // The detail's members stay as they were until the parts step reads them again.
         this.db.put<Pull>('pulls', key, { ...detailOf(before), ...pull }, { time: pull.updated });
         this.db.put<Due>('due', key, 'all');
@@ -427,6 +492,8 @@ export default class GitHubPulls extends Connector {
     if (whole) {
       this.db.put<Reviews>('reviews', key, this.reviews(key), { time: pull.updated });
       this.db.put<Paths>('paths', key, this.paths(key, changed), { time: pull.updated });
+      this.db.put<Context>('context', key, this.context(key, pull, detail), { time: pull.updated });
+      this.db.put('enriched', key, pull.head_sha);
     }
     if (pull.state === 'open') this.readChecks(key, pull, detail, began);
     else this.db.remove('checks', key);
@@ -460,16 +527,70 @@ export default class GitHubPulls extends Connector {
   // The files one pull request changes, the first PATHS of them in GitHub's order.
   private paths(key: string, changed: number): Paths {
     const all: PathChange[] = [];
+    const patches: Patch[] = [];
+    let room = PATCH_BYTES;
     for (let page = 1; all.length < PATHS; page++) {
       const entries = this.list(`${this.api}/pulls/${key}/files?per_page=${PAGE_SIZE}&page=${page}`);
       for (const entry of entries) {
         if (typeof entry.filename !== 'string' || typeof entry.status !== 'string') refuse(`a file of pull request #${key} with no name or status`);
         all.push({ path: entry.filename, status: entry.status, additions: Number(entry.additions ?? 0), deletions: Number(entry.deletions ?? 0),
           previous: typeof entry.previous_filename === 'string' ? entry.previous_filename : null });
+        if (room > 256 && typeof entry.patch === 'string' && entry.patch) {
+          const patch = patchOf(all[all.length - 1], entry.patch, Math.min(room, FILE_PATCH_BYTES));
+          const size = patch ? utf8Size(patch) + 1 : 0;
+          if (patch && size <= room) {
+            room -= size;
+            patches.push(patch);
+          }
+        }
       }
       if (entries.length < PAGE_SIZE) break;
     }
-    return { paths: all.slice(0, PATHS), complete: all.length >= changed && all.length <= PATHS };
+    this.db.put<Patches>('patches', key, { items: patches, complete: patches.length === changed && all.length === changed && patches.every(p => !p.partial) });
+    return { paths: all.slice(0, PATHS), complete: all.length === changed && all.length <= PATHS };
+  }
+
+  // A page or byte boundary can leave records out. Keep that fact beside the result.
+  private select<T>(endpoint: string, count: unknown, limit: number, convert: (row: any) => T): Selection<T> {
+    if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) return refuse('an invalid count for ' + endpoint);
+    const items: T[] = [];
+    let room = CONTEXT_BYTES;
+    for (let page = 1; items.length < count && items.length < limit; page++) {
+      const rows = this.list(this.api + endpoint + '?per_page=' + PAGE_SIZE + '&page=' + page);
+      for (const row of rows) {
+        const item = convert(row);
+        room -= utf8Size(item) + 1;
+        if (room < 0 || items.length >= limit) return { items, total: count, complete: false };
+        items.push(item);
+      }
+      if (rows.length < PAGE_SIZE) break;
+    }
+    return { items, total: count, complete: items.length === count };
+  }
+
+  private context(key: string, pull: Pull, detail: any): Context {
+    const comments = (inline: boolean) => (row: any): Message => {
+      if (!Number.isSafeInteger(row?.id) || row.id < 1 || typeof row.body !== 'string') return refuse('an invalid comment on #' + key);
+      const body = text(row.body, COMMENT_BODY);
+      const reply = inline && Number.isSafeInteger(row.in_reply_to_id) ? row.in_reply_to_id : null;
+      return { id: row.id, author: typeof row.user?.login === 'string' ? row.user.login : null,
+        body: body.text, cut: body.cut, url: pull.url + (inline ? '#discussion_r' : '#issuecomment-') + row.id,
+        created: instant(row.created_at, 'a comment with no date'),
+        thread: inline ? reply ?? row.id : null, reply, review: inline ? row.pull_request_review_id ?? null : null,
+        path: inline ? row.path ?? null : null, side: inline ? row.side ?? null : null, line: inline ? row.line ?? null : null,
+        original_line: inline ? row.original_line ?? null : null, commit: inline && SHA.test(row.commit_id) ? row.commit_id : null };
+    };
+    return {
+      head: pull.head_sha, updated: pull.updated,
+      discussion: this.select('/issues/' + key + '/comments', detail.comments, COMMENTS, comments(false)),
+      inline: this.select('/pulls/' + key + '/comments', detail.review_comments, COMMENTS, comments(true)),
+      commits: this.select<Revision>('/pulls/' + key + '/commits', detail.commits, COMMITS, row => {
+        if (!SHA.test(row?.sha) || typeof row.commit?.message !== 'string') return refuse('an invalid commit on #' + key);
+        const message = text(row.commit.message, COMMIT_MESSAGE);
+        return { sha: row.sha, author: row.author?.login ?? row.commit.author?.name ?? null,
+          message: message.text, cut: message.cut, date: optionalInstant(row.commit.author?.date, 'an invalid commit date') };
+      }),
+    };
   }
 
   // Whether an open pull request can merge now: GitHub's verdict, and the checks and statuses of its head commit.
@@ -517,7 +638,7 @@ export default class GitHubPulls extends Connector {
 
   // GitHub says the pull request is gone, or it closed before the history's cutoff: every record of it goes.
   private forget(key: string): void {
-    for (const collection of ['pulls', 'reviews', 'paths', 'checks', 'due']) this.db.remove(collection, key);
+    for (const collection of ['pulls', 'reviews', 'paths', 'checks', 'due', 'context', 'patches', 'enriched']) this.db.remove(collection, key);
   }
 
   private number(value: unknown): number {
@@ -601,17 +722,21 @@ export default class GitHubPulls extends Connector {
     if (event.type !== 'ai.repoql.webhook' || typeof event.data_base64 !== 'string') return {};
     const headers = JSON.parse(String(event.repoqlheaders ?? '{}')) as Record<string, string>;
     const kind = headers['x-github-event'];
-    if (!['pull_request', 'pull_request_review', 'check_run', 'check_suite', 'status'].includes(kind)) return {};
+    if (!['pull_request', 'pull_request_review', 'pull_request_review_comment', 'issue_comment', 'check_run', 'check_suite', 'status'].includes(kind)) return {};
     const sent = body(event);
     const [owner, repo, ...more] = String(sent.repository?.full_name ?? '').split('/');
     if (more.length > 0 || !NAME.test(owner ?? '') || !NAME.test(repo ?? '')) return {};
     const commit = (sha: unknown): EventOutcome => SHA.test(String(sha)) ? { keys: [`github-pulls://${owner}/${repo}/commits/${sha}`] } : {};
     if (kind === 'status') return commit(sent.sha);
+    if (kind === 'issue_comment') {
+      if (!sent.issue?.pull_request || !NUMBER.test(String(sent.issue.number))) return {};
+      return { keys: ['github-pulls://' + owner + '/' + repo + '/reviews/' + sent.issue.number] };
+    }
     const numbers: unknown[] = kind === 'check_run' ? (sent.check_run?.pull_requests ?? []).map((pull: any) => pull?.number)
       : kind === 'check_suite' ? (sent.check_suite?.pull_requests ?? []).map((pull: any) => pull?.number)
       : [sent.pull_request?.number ?? sent.number];
     // A submitted or dismissed review can share the PR's previous updated_at second.
-    const prefix = kind === 'pull_request_review' ? 'reviews/' : '';
+    const prefix = kind === 'pull_request_review' || kind === 'pull_request_review_comment' ? 'reviews/' : '';
     const keys = numbers.filter(number => NUMBER.test(String(number))).map(number => `github-pulls://${owner}/${repo}/${prefix}${number}`);
     if (keys.length > 0) return { keys };
     // GitHub names no pull request for the checks of a branch in a fork: the commit names them.
@@ -805,7 +930,7 @@ export default class GitHubPulls extends Connector {
   async render(changes: Changes): Promise<void> {
     this.target();
     const pullKeys = new Set<string>(), gone = new Set<string>();
-    for (const collection of ['pulls', 'reviews', 'paths', 'checks', 'status', 'links'])
+    for (const collection of ['pulls', 'reviews', 'paths', 'checks', 'status', 'links', 'context', 'patches'])
       this.eachChange(collection, changes, page => {
         for (const row of page.changed) pullKeys.add(row.key);
         if (collection === 'pulls') for (const key of page.removed) gone.add(key);
@@ -813,8 +938,10 @@ export default class GitHubPulls extends Connector {
       });
     const defaultBranch = this.defaultBranch();
     const keys = [...pullKeys].filter(key => !gone.has(key));
-    for (let index = 0; index < keys.length; index += PAGE) {
-      const slice = keys.slice(index, index + PAGE);
+    // A page of patches can be much larger than a page of titles.
+    for (let index = 0; index < keys.length; index += DUE_PAGE) {
+      const slice = keys.slice(index, index + DUE_PAGE);
+      const contexts = this.db.getMany<Context>('context', slice), patches = this.db.getMany<Patches>('patches', slice);
       const pulls = this.db.getMany<Pull>('pulls', slice), reviews = this.db.getMany<Reviews>('reviews', slice);
       const paths = this.db.getMany<Paths>('paths', slice), checks = this.db.getMany<Checks>('checks', slice), statuses = this.db.getMany<PullStatus>('status', slice);
       for (const key of slice) {
@@ -826,7 +953,7 @@ export default class GitHubPulls extends Connector {
         const current = status && pull.state === 'open' && status.head === pull.head_sha
           && status.updated === pull.updated && status.checked === checks[key]?.since ? status : undefined;
         try {
-          this.files.write(path, this.pullObject(pull, reviews[key], paths[key], checks[key], current, defaultBranch), { origin: pull.url, time: pull.updated });
+          this.files.write(path, this.pullObject(pull, reviews[key], paths[key], checks[key], current, defaultBranch, contexts[key], patches[key]), { origin: pull.url, time: pull.updated });
           if (pull.body) this.files.write(descriptionPath(key), this.descriptionFile(pull), { origin: pull.url, time: pull.updated });
           else this.files.remove(descriptionPath(key));
         }
@@ -889,10 +1016,15 @@ export default class GitHubPulls extends Connector {
   }
 
   // One pull request as an RQL object: its facts as properties; what blocks it, who it waits on, its reviews, its
-  // checks, the files it changes and what it overlaps as nodes; the issues it closes, its author and its areas as
+  // checks, comments, commits, patches, files and overlaps as nodes; the issues it closes, its author and its areas as
   // references; and what analyze judged of it as annotations. Its description is Markdown beside it, which the object
   // refers to.
-  private pullObject(pull: Pull, given: Reviews | undefined, changed: Paths | undefined, now: Checks | undefined, status: PullStatus | undefined, defaultBranch: string | null) {
+  private pullObject(pull: Pull, given: Reviews | undefined, changed: Paths | undefined, now: Checks | undefined, status: PullStatus | undefined, defaultBranch: string | null, context?: Context, patches?: Patches) {
+    // An interrupted fetch may have listed a new head without fetching its files.
+    if (context?.head !== pull.head_sha || context?.updated !== pull.updated) {
+      context = undefined; patches = undefined;
+      given = undefined; changed = undefined;
+    }
     const state = pull.merged !== null ? 'merged' : pull.state === 'closed' ? 'closed' : pull.draft ? 'draft' : 'open';
     const closes = this.closes(pull, defaultBranch);
     const files = changed?.paths ?? [];
@@ -910,7 +1042,9 @@ export default class GitHubPulls extends Connector {
       .withProperties(facts([
         ['repository', this.repository], ['number', pull.number], ['title', pull.title], ['state', state], ['author', pull.author],
         ['head', pull.head], ['base', pull.base], ['head_sha', pull.head_sha], ['labels', pull.labels], ['assignees', pull.assignees],
-        ['reviewers', [...pull.reviewers, ...pull.teams]],
+        ['reviewers', [...pull.reviewers, ...pull.teams]], ['base_sha', pull.base_sha],
+        ['patches_complete', patches?.complete], ['commits_complete', context?.commits.complete],
+        ['comments_complete', context?.discussion.complete], ['inline_complete', context?.inline.complete],
         ['queue', status?.queue], ['files_complete', changed?.complete], ['check_runs_denied', current?.runs_denied],
         ['blocked', status?.blocked], ['candidates', status?.candidates], ['waiting_on', status?.waiting_on], ['next', status?.next], ['review', status?.review],
         ['approvals', status?.approvals], ['changes_requested', status?.changes_requested], ['ci', status?.ci], ['failing', status?.failing],
@@ -958,7 +1092,7 @@ export default class GitHubPulls extends Connector {
     // Its reviews, the newest first as GitHub lists them.
     const reviews = given?.reviews ?? [];
     const requested = [...pull.reviewers, ...pull.teams];
-    object = object.withChildNode('reviews', 'reviews', reviews.length === 0 ? 'No review has been given' : (given?.total ?? 0) > reviews.length ? `The newest ${reviews.length} of ${given!.total} reviews` : plural(reviews.length, 'review'), node => {
+    object = object.withChildNode('reviews', 'reviews', given === undefined ? 'Awaiting reviews from GitHub' : reviews.length === 0 ? 'No review has been given' : (given?.total ?? 0) > reviews.length ? `The newest ${reviews.length} of ${given!.total} reviews` : plural(reviews.length, 'review'), node => {
       const asked = requested.length > 0 ? node.withContent(`Review requested of ${and(requested)}.`).withProperties({ requested }) : node;
       return asked.withChildNodes(reviews, (part, review) => {
         const on = review.commit === null ? '' : review.commit === pull.head_sha ? ' on the head commit' : ` on ${review.commit.slice(0, 7)}, an earlier commit`;
@@ -969,6 +1103,66 @@ export default class GitHubPulls extends Connector {
         return review.url && isWeb(review.url) ? said.withReference(canonicalAddress(review.url)) : said;
       });
     });
+
+    const fileKeys = new Map(files.map((change, index) => [change.path, 'file-' + (index + 1)]));
+    if (context) {
+      const label = (selection: Selection<unknown>, noun: string) => selection.complete
+        ? plural(selection.total, noun) : selection.items.length + ' of ' + plural(selection.total, noun) + ' indexed';
+      const { discussion, inline, commits } = context;
+      object = object.withChildNode('commits', 'commits', label(commits, 'commit'), node =>
+        node.withChildNodes(commits.items, (part, revision) => {
+          const url = this.web + '/commit/' + revision.sha;
+          return part.withKey('commit-' + revision.sha).withKind('commit')
+            .withHeadline(revision.sha.slice(0, 8) + ' ' + line(revision.message.split('\n')[0]))
+            .withContent(revision.message + (revision.cut ? '\n…' : ''))
+            .withProperties({ ...revision, url }).withReference(url);
+        }));
+      const commentNode = (part: RqlObjectNode, comment: Message) => {
+        const author = comment.author ?? 'Deleted author';
+        const section = comment.thread ? 'threads' : 'discussion';
+        let item = part.withKey(section + '-' + comment.id).withKind('comment')
+          .withHeadline(author + (comment.reply ? ' replied' : ' commented') + ' at ' + comment.created)
+          .withContent(comment.body + (comment.cut ? '\n…' : '')).withProperties({ ...comment }).withReference(comment.url);
+        if (comment.review && reviews.some(r => r.id === comment.review)) item = item.withRelationship('REFERS_TO', 'rev-' + comment.review);
+        if (comment.reply && inline.items.some(c => c.id === comment.reply)) item = item.withRelationship('REFERS_TO', 'threads-' + comment.reply);
+        return item;
+      };
+      if (discussion.total || discussion.items.length)
+        object = object.withChildNode('discussion', 'discussion', label(discussion, 'comment'), node =>
+          node.withChildNodes(discussion.items, commentNode));
+      if (inline.total || inline.items.length) {
+        // Keep replies together even when two conversations are interleaved or a root comment was deleted.
+        const threads = new Map<number, Message[]>();
+        for (const comment of inline.items) {
+          const id = comment.thread ?? comment.id;
+          if (!threads.has(id)) threads.set(id, []);
+          threads.get(id)!.push(comment);
+        }
+        object = object.withChildNode('threads', 'threads', label(inline, 'inline comment'), node =>
+          node.withChildNodes(threads, (part, [id, messages]) => {
+            const root = messages.find(m => m.id === id) ?? messages[0];
+            const location = line(root.path ?? 'File') + (root.line ? '#' + root.line : '');
+            const file = root.path ? fileKeys.get(root.path) : undefined;
+            const thread = part.withKey('thread-' + id).withKind('thread').withHeadline(location)
+              .withProperties({ thread: id, path: root.path, line: root.line }).withChildNodes(messages, commentNode);
+            return file ? thread.withRelationship('REFERS_TO', file) : thread;
+          }));
+      }
+    }
+    const patchLabel = !patches ? '' : (patches.items.length === 1 ? '1 patch' : patches.items.length + ' patches')
+      + (patches.complete ? '' : ' · partial or unavailable');
+    if (patches) {
+      const items = patches.items;
+      object = object.withChildNode('diff', 'diff', patchLabel, node =>
+        node.withChildNodes(items, (part, patch, index) => {
+          const file = fileKeys.get(patch.path);
+          const diff = part.withKey('patch-' + (index + 1)).withKind('patch')
+            .withHeadline(line(patch.path) + (patch.partial ? ' · partial' : '')).withContent(patch.body)
+            .withProperties({ ...patch })
+            .withReference(pull.url + '/files');
+          return file ? diff.withRelationship('REFERS_TO', file) : diff;
+        }));
+    }
 
     // The checks and statuses of the head commit, as GitHub reported them at status_since.
     if (current) {
@@ -1057,7 +1251,9 @@ export default class GitHubPulls extends Connector {
       ...(closes.length > 0 ? [`closes ${closes.join(', ')}`] : []),
       ...(status && status.failing.length > 0 ? [`checks — failing: ${status.failing.join(', ')}`] : []),
       ...(status && status.overlapping_total > 0 ? [`overlaps — ${status.overlaps.map(overlap => `#${overlap.number}`).join(', ')}${status.overlapping_total > status.overlaps.length ? `, and ${status.overlapping_total - status.overlaps.length} more` : ''}`] : []),
-      `reviews — ${reviews.length === 0 ? 'none given' : plural(given?.total ?? reviews.length, 'review')}${status && status.approvals.length > 0 ? `, approved by ${and(status.approvals)}` : ''}`,
+      `reviews — ${given === undefined ? 'awaiting details' : reviews.length === 0 ? 'none given' : plural(given?.total ?? reviews.length, 'review')}${status && status.approvals.length > 0 ? `, approved by ${and(status.approvals)}` : ''}`,
+      ...(context ? [`commits — ${context.commits.total} · discussion — ${context.discussion.total} · threads — ${plural(context.inline.total, 'inline comment')}`] : []),
+      ...(patches ? [`diff — ${patchLabel}`] : []),
       ...(files.length > 0 ? [`files — ${files.slice(0, 5).map(change => change.path).join(', ')}${files.length > 5 ? `, and ${files.length - 5} more` : ''}`] : []),
     ].join('\n');
     return object.withMarkdown(content).withStructure(structure);
@@ -1176,8 +1372,9 @@ export default class GitHubPulls extends Connector {
     out.push('', '## Find a pull request', '',
       "- File or folder · `SELECT * FROM github_pulls_touching('src/parser')`",
       "- Reviewer · `SELECT * FROM github_pulls_waiting_on('octocat')`",
-      '- Evidence · read `pulls/<number>.rqlobject` with `#symbol=checks`, `reviews`, `files` or `overlaps`.',
-      '', `The import keeps up to ${PATHS} files and ${REVIEWS} recent reviews per PR. It omits inline comments, conversations and diffs.`, '');
+      "- Code · `SELECT DISTINCT number, caller, patch_uri FROM github_pulls_callers('Parser.ReadToken')`",
+      '- Evidence · read `pulls/<number>.rqlobject` with `#symbol=checks`, `reviews`, `files`, `overlaps`, `discussion`, `threads`, `commits` or `diff`.',
+      '', `The import keeps up to ${PATHS} files and ${REVIEWS} recent reviews per PR. Check the coverage flags in \`github_pulls_pulls\` before relying on an absent patch, comment or commit.`, '');
     this.files.write('overview.md', `${frontmatter([['kind', 'overview'], ['description', description], ['repository', this.repository], ['complete_as_of', complete || null],
       ['open', open.length], ['drafts', open.filter(entry => entry.pull.draft).length], ['merged', merged.length],
       ['ready', rollup?.ready ?? null], ['verify', rollup?.verify ?? null], ['blocked', rollup?.blocked ?? null]])}${out.join('\n')}`,
@@ -1225,6 +1422,23 @@ export default class GitHubPulls extends Connector {
       invariant: "A pull request's paths fact lists its files relative to the repository's root, and each is a file node of the object, under files, referring to the file at its GitHub address on the head commit, or the merge commit once merged.",
       tags: ['files', 'changes', 'diff', 'code', 'touches', 'which code', 'area', 'folder'],
       example: "SELECT * FROM github_pulls_touching('src/parser')",
+    });
+    this.concepts.set({
+      name: 'MatchTheRepositoryBeforeThePath', category: 'rule', relevance: ['pulls/**', 'areas/**'],
+      invariant: 'Use github_pulls_indexed for links to the matching GitHub repository. A path alone can match an unrelated checkout. The code link on a file node preserves its GitHub revision.',
+      tags: ['workspace', 'repository', 'links', 'rename', 'files'],
+      example: "SELECT DISTINCT concept_uri FROM github_pulls_concepts('octo-org/octo-repo', 7)",
+    });
+    this.concepts.set({
+      name: 'ChangedLinesSuggestSymbols', category: 'rule', relevance: 'pulls/**',
+      invariant: 'github_pulls_symbols and github_pulls_callers intersect changed lines with indexed spans. A checkout can differ from either side. Check the patch, especially for moved code. Missing patches and truncated files cannot exclude a change.',
+      tags: ['calls', 'caller', 'impact', 'line', 'symbol', 'patch', 'diff'],
+      example: "SELECT number, caller_uri, patch_uri FROM github_pulls_callers('Parser.ReadToken')",
+    });
+    this.concepts.set({
+      name: 'AReplyDoesNotResolveAThread', category: 'rule', relevance: 'pulls/**',
+      invariant: 'Inline comments share a thread ID. A reply records discussion only. Check resolution on GitHub. Use #symbol=threads for inline feedback and #symbol=discussion for general comments.',
+      tags: ['reply', 'review', 'thread', 'resolved', 'comment'],
     });
     this.vocabulary.set({ term: 'draft', scope: 'pulls/**', aliases: ['work in progress', 'WIP', 'not ready for review'],
       meaning: 'A pull request its author marked as not ready for review. GitHub does not let it merge until it is marked ready. Its state fact is draft.' });

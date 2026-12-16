@@ -29,9 +29,13 @@ Replace `octo-org/octo-repo` with the exact owner and repository spelling on Git
 
 - Scope a [fine-grained token](https://github.com/settings/personal-access-tokens) to the repositories you need. Give it read access to **Pull requests** and **Commit statuses**. GitHub grants metadata access automatically.
 - GitHub lists **Checks** read access for [GitHub App tokens](https://docs.github.com/en/rest/checks/runs#list-check-runs-for-a-git-reference). If GitHub explicitly denies check runs to your token, the import marks the gap. `check_runs_denied` stays visible even when a commit status shows a failure. Renew expiring credentials with the same secret command.
-- RepoQL attaches the shared token to GET requests under `https://api.github.com/repos/`. The connector requests no local folders or model calls. GitHub can include patches in file responses. The connector discards the patches and stores names, change types and line counts.
-- People with access to the index may see private titles, descriptions, reviews, branch names, paths and check links. RepoQL's own indexing settings still apply. Review access before sharing a workspace.
-- Each full refresh reconciles open PRs, including drafts, and those closed or merged within the previous 30 days. The import omits discussion comments, inline review threads, commit lists and diffs. To stop indexing a repository, use `rql import remove github-pulls://octo-org/octo-repo` with your actual URI.
+- RepoQL attaches the shared token to GET requests under `https://api.github.com/repos/`. The connector requests no local folders or model calls. The connector retains bounded patches from the changed-files response, including surrounding code.
+- People with access to the index may see private code, titles, descriptions, reviews, discussions, inline replies, commit messages and authors, branch names, paths and check links. RepoQL's own indexing settings still apply. Review access before sharing a workspace.
+- Each full refresh reconciles open PRs, including drafts, and those closed or merged within the previous 30 days. To stop indexing a repository, use `rql import remove github-pulls://octo-org/octo-repo` with your actual URI.
+
+### What the agent learns
+
+Each import supplies nine concepts and five vocabulary entries. The concepts explain blockers, check freshness, review decisions, closing references, history limits, repository paths, matching a checkout, interpreting changed lines and checking thread resolution. They travel with the connector through `teach()` in [connector.ts](connector.ts).
 
 ## First query
 
@@ -41,6 +45,13 @@ Ask your agent which open changes affect a directory and who might need to coord
 SELECT repository, number, title, author, paths, waiting_on, url
 FROM github_pulls_touching('src/parser')
 WHERE state IN ('open', 'draft');
+```
+
+With the repository indexed, find the guidance that applies to the PR's files.
+
+```sql
+SELECT DISTINCT headline, concept_uri
+FROM github_pulls_concepts('octo-org/octo-repo', 7);
 ```
 
 Read `overview.md` at the import root for the latest full refresh, `open.md` for the queue and `merged.md` for recent changes. The [query guide](help/asking.md) explains evidence, limits and refresh timing.

@@ -242,11 +242,11 @@
             "mergeable_state": "blocked",
             "merged_by": null,
             "merge_commit_sha": "cccccccccccccccccccccccccccccccccccccc07",
-            "comments": 0,
-            "review_comments": 0,
+            "comments": 1,
+            "review_comments": 2,
             "commits": 1,
-            "additions": 42,
-            "deletions": 10,
+            "additions": 14,
+            "deletions": 1,
             "changed_files": 2
           }
         },
@@ -277,9 +277,10 @@
               "sha": "dddddddddddddddddddddddddddddddddddddddd",
               "filename": "src/parser/parse.c",
               "status": "modified",
-              "additions": 30,
-              "deletions": 10,
-              "changes": 40
+              "additions": 2,
+              "deletions": 1,
+              "changes": 3,
+              "patch": "@@ -10,3 +10,4 @@ parse()\n int depth = 0;\n-parse_nested();\n+check_depth();\n+parse_iterative();\n return depth;"
             },
             {
               "sha": "dddddddddddddddddddddddddddddddddddddddd",
@@ -288,6 +289,76 @@
               "additions": 12,
               "deletions": 0,
               "changes": 12
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/issues/7/comments?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "id": 91,
+              "body": "Can we backport this?",
+              "user": {
+                "login": "hubot"
+              },
+              "created_at": "2026-09-17T08:00:00Z"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/7/comments?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "id": 92,
+              "body": "Which depth triggers the overflow?",
+              "user": {
+                "login": "hubot"
+              },
+              "created_at": "2026-09-17T08:00:00Z",
+              "path": "src/parser/parse.c",
+              "commit_id": "0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "line": 11,
+              "original_line": 11,
+              "side": "RIGHT",
+              "pull_request_review_id": 80000700
+            },
+            {
+              "id": 93,
+              "body": "The regression test uses 4096 levels.",
+              "user": {
+                "login": "octocat"
+              },
+              "created_at": "2026-09-17T08:00:00Z",
+              "path": "src/parser/parse.c",
+              "commit_id": "0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "line": 11,
+              "original_line": 11,
+              "side": "RIGHT",
+              "pull_request_review_id": 75,
+              "in_reply_to_id": 92
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/7/commits?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "0700aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "author": {
+                "login": "octocat"
+              },
+              "commit": {
+                "message": "Fix the parser stack overflow",
+                "author": {
+                  "date": "2026-09-20T10:00:00Z"
+                }
+              }
             }
           ]
         },
@@ -418,6 +489,25 @@
         },
         {
           "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/8/commits?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "0800aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "author": {
+                "login": "monalisa"
+              },
+              "commit": {
+                "message": "Rewrite the lexer",
+                "author": {
+                  "date": "2026-09-19T08:00:00Z"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
           "url": "https://api.github.com/repos/octo-org/octo-repo/commits/0800aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/check-runs?per_page=100",
           "status": 200,
           "json": {
@@ -464,6 +554,14 @@
               "CI failing",
               "Review requested from hubot"
             ]
+          },
+          "pulls/7.rqlobject": {
+            "contains": [
+              "thread-92",
+              "The regression test uses 4096 levels.",
+              "parse_iterative()",
+              "partial or unavailable"
+            ]
           }
         },
         "views": {
@@ -505,8 +603,84 @@
                 "target": "run-1"
               }
             ]
+          },
+          "github_pulls_edits": {
+            "rows": 2,
+            "contains": [
+              {
+                "number": 7,
+                "side": "removed",
+                "first_line": 11,
+                "last_line": 11
+              },
+              {
+                "number": 7,
+                "side": "added",
+                "first_line": 11,
+                "last_line": 12
+              }
+            ]
+          },
+          "github_pulls_comments": {
+            "rows": 3,
+            "contains": [
+              {
+                "comment_id": 93,
+                "thread_id": 92,
+                "reply_to": 92
+              },
+              {
+                "comment_id": 91,
+                "body": "Can we backport this?"
+              },
+              {
+                "comment_id": 92,
+                "thread_id": 92,
+                "review_id": 80000700,
+                "line_number": 11
+              }
+            ]
+          },
+          "github_pulls_commits": {
+            "rows": 2
+          },
+          "github_pulls_indexed": {
+            "rows": 0
+          },
+          "github_pulls_symbols": {
+            "rows": 0
+          },
+          "github_pulls_callers('parse')": {
+            "rows": 0
+          },
+          "github_pulls_concepts('octo-org/octo-repo',7)": {
+            "rows": 0
+          },
+          "github_pulls_pulls": {
+            "contains": [
+              {
+                "number": 7,
+                "comments_complete": true,
+                "inline_complete": true,
+                "commits_complete": true,
+                "patches_complete": false,
+                "files_complete": true
+              }
+            ]
+          },
+          "github_pulls_patches": {
+            "rows": 1,
+            "contains": [
+              {
+                "number": 7,
+                "path": "src/parser/parse.c",
+                "partial": false,
+                "patch": "@@ -10,3 +10,4 @@ parse()\n int depth = 0;\n-parse_nested();\n+check_depth();\n+parse_iterative();\n return depth;"
+              }
+            ]
           }
-        }
+        },
+        "concepts": 9
       }
     }
   ]

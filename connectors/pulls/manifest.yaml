@@ -6,7 +6,7 @@ scheme: github-pulls
 title: GitHub pull requests
 summary: Find open pull requests that touch your code, review requests, merge blockers and recent merges. Reads one GitHub repository per import.
 calls: [parse, fetch, analyze, render]
-recordsVersion: 1
+recordsVersion: 2
 uri:
   example: github-pulls://octo-org/octo-repo
 fetchIntervalSeconds: 900
@@ -16,7 +16,7 @@ maxValueBytes: 131072
 network:
   hosts:
     - url: https://api.github.com/repos/**
-      note: Reads repository metadata, pull requests, reviews, changed files, check runs and commit statuses with GET requests.
+      note: Reads repository metadata, pull requests, reviews, comments, commits, changed files and patches, check runs and commit statuses with GET requests.
       auth: [{ bearer: GITHUB_TOKEN }]
   requestsPerMinute: 60
 secrets:

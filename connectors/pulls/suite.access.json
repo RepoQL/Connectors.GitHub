@@ -276,7 +276,27 @@
               "additions": 3,
               "deletions": 3,
               "changes": 6,
-              "previous_filename": "old/docs.md"
+              "previous_filename": "old/docs.md",
+              "patch": "@@ -3,3 +3,3 @@\n-old\n+new\n same\n same\n@@ -23,2 +23,2 @@\n-old\n-old\n+new\n+new\n\\ No newline at end of file"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/11/commits?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "1100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "author": {
+                "login": "octocat"
+              },
+              "commit": {
+                "message": "Tidy the docs preview",
+                "author": {
+                  "date": "2026-09-19T09:00:00Z"
+                }
+              }
             }
           ]
         },
@@ -393,7 +413,27 @@
               "status": "modified",
               "additions": 1,
               "deletions": 1,
-              "changes": 2
+              "changes": 2,
+              "patch": "missing hunk header\n+not an edit"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/12/commits?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "1200aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "author": {
+                "login": "hubot"
+              },
+              "commit": {
+                "message": "Bump the version",
+                "author": {
+                  "date": "2026-09-19T10:30:00Z"
+                }
+              }
             }
           ]
         },
@@ -512,7 +552,27 @@
               "status": "added",
               "additions": 40,
               "deletions": 0,
-              "changes": 40
+              "changes": 40,
+              "patch": "@@ -1 +1 @@\n+only a partial patch"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/pulls/9/commits?per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "sha": "0900aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "author": {
+                "login": "hubot"
+              },
+              "commit": {
+                "message": "Document the build flags, fixes #12",
+                "author": {
+                  "date": "2026-08-01T08:00:00Z"
+                }
+              }
             }
           ]
         },
@@ -567,7 +627,8 @@
               {
                 "number": 11,
                 "queue": "verify",
-                "ci": "failing"
+                "ci": "failing",
+                "patches_complete": true
               },
               {
                 "number": 12,
@@ -581,6 +642,31 @@
             "contains": [
               {
                 "number": 11
+              }
+            ]
+          },
+          "github_pulls_edits": {
+            "rows": 5,
+            "contains": [
+              {
+                "number": 11,
+                "side": "added",
+                "indexed_path": "docs/preview.md",
+                "first_line": 23,
+                "last_line": 24,
+                "partial": false
+              },
+              {
+                "number": 11,
+                "side": "removed",
+                "indexed_path": "old/docs.md",
+                "first_line": 3,
+                "last_line": 3,
+                "partial": false
+              },
+              {
+                "number": 9,
+                "partial": true
               }
             ]
           }

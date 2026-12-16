@@ -14,7 +14,7 @@ Open `dist/example/workspace/open.md`. Find the link from the parser fix to the 
 
 | Boundary | What to look for |
 | --- | --- |
-| `fetch` | The listing queues work. Details, reviews, paths and checks have independent records. A rate limit preserves the cursor. A full pass retires missing PRs only after all pages succeed. |
+| `fetch` | The listing queues work. Keep PR details, patches and conversations bounded. A rate limit preserves the cursor. A full pass retires missing PRs only after all pages succeed. |
 | `analyze` | `overlapsOf` joins paths within one repository. `statusOf` separates the merge state from possible explanations and suggested follow-ups. |
 | `render` | `pullObject` links the PR to its files and neighbours. Parent objects keep counts so their size stays bounded as more PRs arrive. |
 | [touching.sql](connectors/pulls/sql/touching.sql) | The query matches whole path components and either side of a rename. [overlaps.sql](connectors/pulls/sql/overlaps.sql) lists every shared current path. |
@@ -39,6 +39,16 @@ node scripts/package.ts
 ```
 
 It stages each manifest separately, checks the source example, builds the package, inspects its contents and runs the suites against the package. Find the two `.nupkg` files and `SHA256SUMS` in `dist`. For a single polling build while iterating, run `rql connector pack connectors/pulls/connector.ts --out dist`.
+
+### Choose the host catalog
+
+The pinned CLI and verification packages use the original catalog (`Filesystems`, `edge`). For a development host with `Files.mount_id` and `Edges`, build with the CLI from that host's version of RepoQL.
+
+```sh
+RQL=/path/to/rql node scripts/package.ts --graph-v2
+```
+
+The script substitutes [four graph queries](connectors/pulls/graph/v2) in a temporary directory before testing and packing both variants. The import URI, query names and fixtures stay the same. Keep packages built for different catalogs in separate directories. They share a preview version.
 
 ## Fork or add a connector
 
