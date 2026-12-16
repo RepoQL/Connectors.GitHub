@@ -285,8 +285,11 @@ export default class GitHubPulls extends Connector {
         first = false;
         if (at.step === 'repo') this.readRepository(at);
         else if (at.step === 'open') this.readOpen(at);
-        else if (at.step === 'closed') this.readClosed(at);
-        else if (at.step === 'recent') this.readRecent(at, kept);
+        else if (at.step === 'closed') {
+          this.readClosed(at);
+          // Publish the initial list before the per-PR requests, which can take minutes.
+          if (at.whole && !kept) return { cursor: JSON.stringify(at) };
+        } else if (at.step === 'recent') this.readRecent(at, kept);
         else if (this.readDue(at)) break;
       }
     } catch (error) {
@@ -385,13 +388,18 @@ export default class GitHubPulls extends Connector {
 
   // Reads the detail of the next few due pull requests. Answers true when none is left.
   private readDue(at: Position): boolean {
-    const page = this.db.list<Due>('due', { limit: DUE_PAGE });
-    for (let index = 0; index < page.rows.length; index++) {
+    // Read open work before backfilling history. A new webhook key might have no listing yet.
+    const page = this.db.query(`SELECT d.key, json_extract_string(d.value, '$') AS refresh
+      FROM kv d LEFT JOIN kv p ON p.collection = 'pulls' AND p.key = d.key
+      WHERE d.collection = 'due'
+      ORDER BY (p.value->>'state') = 'closed' NULLS FIRST, d.key LIMIT ${DUE_PAGE + 1}`);
+    for (let index = 0; index < Math.min(page.length, DUE_PAGE); index++) {
       if (index > 0 && this.signal.aborted) return false;
-      this.readParts(page.rows[index].key, page.rows[index].value, at.began);
-      this.db.remove('due', page.rows[index].key);
+      const row = page[index];
+      this.readParts(String(row.key), row.refresh as Due, at.began);
+      this.db.remove('due', String(row.key));
     }
-    return page.next === undefined;
+    return page.length <= DUE_PAGE;
   }
 
   // One due pull request: its detail, then whatever the detail says is stale.
@@ -1100,7 +1108,6 @@ export default class GitHubPulls extends Connector {
   // The overview, open.md and merged.md: orientation in one read each. A query sees every row, so a slice of a split
   // render writes them whole, and every slice writes the same bytes.
   private indexes(): void {
-    const rollup = this.db.getMany<Rollup>('rollup', ['repository']).repository;
     const complete = this.db.getMany<{ complete: string }>('state', ['copy']).copy?.complete ?? '';
     const rows = this.db.query(
       `SELECT json_merge_patch(p.value, '{"body":""}')::VARCHAR AS pull, s.value::VARCHAR AS status FROM kv p LEFT JOIN kv s ON s.collection = 'status' AND s.key = p.key
@@ -1131,7 +1138,12 @@ export default class GitHubPulls extends Connector {
     }
     const pending = open.filter(entry => entry.status === undefined);
     if (pending.length > 0) groups.push('', `## Not yet analyzed (${pending.length})`, '', ...capped(pending.map(line), 'SELECT * FROM github_pulls_pulls'));
-    const openDescription = `${open.length} open · ${plural(ready.length, 'merge candidate')} · ${verify.length} to verify · ${open.length - ready.length - verify.length - pending.length} blocked`;
+    // A page can publish before analysis runs. Use the listing for counts it knows and
+    // leave queue totals unknown until every open PR has a verdict for its current head.
+    const rollup = pending.length ? undefined : this.db.getMany<Rollup>('rollup', ['repository']).repository;
+    const openDescription = pending.length
+      ? `${open.length} open · ${pending.length} awaiting analysis`
+      : `${open.length} open · ${plural(ready.length, 'merge candidate')} · ${verify.length} to verify · ${open.length - ready.length - verify.length} blocked`;
     this.files.write('open.md', `${frontmatter([['kind', 'index'], ['description', openDescription], ['repository', this.repository], ['open', open.length]])}# ${this.repository} · Review queue\n\n${openDescription}${open.length === 0 ? '\n\nNone.' : ''}\n${groups.join('\n')}\n`,
       { origin: `${this.web}/pulls?q=is%3Apr+is%3Aopen` });
 
@@ -1146,7 +1158,7 @@ export default class GitHubPulls extends Connector {
     const quiet = [...open].sort((a, b) => a.pull.updated < b.pull.updated ? -1 : a.pull.updated > b.pull.updated ? 1 : a.pull.number - b.pull.number).slice(0, 10);
     const areas = this.db.query(`SELECT value::VARCHAR AS area FROM kv WHERE collection = 'areas' AND CAST(value->>'pulls_open' AS BIGINT) > 0
       ORDER BY CAST(value->>'pulls_open' AS BIGINT) DESC, key LIMIT 10`).map(row => JSON.parse(String(row.area)) as Area);
-    const description = rollup ? `${openDescription}. In the last ${HISTORY_DAYS} days, ${rollup.merged} merged and ${rollup.closed} closed without merging.` : openDescription;
+    const description = rollup ? `${openDescription}. In the last ${HISTORY_DAYS} days, ${merged.length} merged and ${all.length - open.length - merged.length} closed without merging.` : openDescription;
     const when = complete ? `Last full refresh started ${complete}. Check the current head on GitHub before merging.`
       : 'The first full refresh is still running.';
     const out: string[] = [`# ${this.repository} · Pull requests`, '', description, '', when, '',
@@ -1167,7 +1179,8 @@ export default class GitHubPulls extends Connector {
       '- Evidence · read `pulls/<number>.rqlobject` with `#symbol=checks`, `reviews`, `files` or `overlaps`.',
       '', `The import keeps up to ${PATHS} files and ${REVIEWS} recent reviews per PR. It omits inline comments, conversations and diffs.`, '');
     this.files.write('overview.md', `${frontmatter([['kind', 'overview'], ['description', description], ['repository', this.repository], ['complete_as_of', complete || null],
-      ['open', rollup?.open ?? open.length], ['ready', rollup?.ready ?? 0], ['verify', rollup?.verify ?? 0], ['blocked', rollup?.blocked ?? 0], ['drafts', rollup?.drafts ?? 0], ['merged', rollup?.merged ?? 0]])}${out.join('\n')}`,
+      ['open', open.length], ['drafts', open.filter(entry => entry.pull.draft).length], ['merged', merged.length],
+      ['ready', rollup?.ready ?? null], ['verify', rollup?.verify ?? null], ['blocked', rollup?.blocked ?? null]])}${out.join('\n')}`,
       { origin: `${this.web}/pulls` });
   }
 
