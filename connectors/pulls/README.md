@@ -14,7 +14,7 @@ Read `dist/example/workspace/open.md`. Pull request #7 fixes a stack overflow. T
 
 ## Install
 
-Download a verified package from [Releases](https://github.com/RepoQL/Connectors.GitHub/releases) when available, or [build both packages](../../CONTRIBUTING.md). From the directory containing the packages, choose the polling version for a laptop.
+Get the packages from a successful [verification build](https://github.com/RepoQL/Connectors.GitHub/actions/workflows/verify.yml) or [build them locally](../../CONTRIBUTING.md). Check the downloaded files against `SHA256SUMS` before installing. From the directory containing the packages, choose the polling version for a laptop.
 
 ```sh
 rql connector install ./RepoQL.Connectors.GitHub.Pulls.1.0.0-preview.1.nupkg

@@ -45,3 +45,15 @@ It stages each manifest separately, checks the source example, builds the packag
 Copy one directory under `connectors/` and keep the MIT licence. Choose unique package IDs in the manifests. Use a different scheme if both connectors should coexist. Update the URI literals, SQL prefixes, help and fixtures with it. Start at **Customise here** for retention and display limits. Increase `recordsVersion` when older stored rows lack data the new code needs.
 
 A new folder supplies a manifest, connector, README, help, SQL, a small `suite.example.json` and a full `suite.json`. Verification discovers the folder automatically. Keep network grants in the manifests and secrets out of source, tests and logs.
+
+## Release and feed
+
+Verification produces packages for review. Neither pushes nor tags publish them. To distribute a version, use the verified **main** build, enable immutable releases, attach the packages and `SHA256SUMS` to a draft GitHub release and review it before publication. Keep previous releases available. Each package name and version must be unique.
+
+Choose **GitHub Actions** as the Pages source. Manually run **Rebuild the connector feed** on main after publishing a release. The workflow reads published packages, requires immutable releases, compares the bytes to both the GitHub digest and checksum file, rebuilds the NuGet v3 feed with RepoQL and checks its contents. Only the deployment job gets Pages write access. A fork uses its own owner and repository for the feed URL.
+
+After deployment, check the public service index and test the exact preview anonymously from this checkout.
+
+```sh
+rql connector test RepoQL.Connectors.GitHub.Pulls --source https://repoql.github.io/Connectors.GitHub/index.json --version 1.0.0-preview.1 --fixtures connectors/pulls/suite.example.json
+```

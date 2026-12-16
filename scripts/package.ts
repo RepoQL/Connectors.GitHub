@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
+import { verifyFeed } from './feed.ts';
 import { cli, output, repository, root, run, sha256 } from './tools.ts';
 
 // Replay the same state transitions through the event mapper in the webhook package.
@@ -91,5 +92,15 @@ if (import.meta.main) {
     for (const manifest of manifests.sort()) sums.push(build(entry.name, manifest, repo, commit));
   }
   assert(sums.length > 0);
+  // Exercise the same NuGet writer as the manual deployment, entirely on disk.
+  const probe = mkdtempSync(resolve('dist/preview-'));
+  try {
+    const base = 'https://example.org/preview';
+    for (const line of sums) {
+      const name = line.split('  ')[1];
+      run(cli, 'connector', 'publish', resolve('dist', name), '--feed', probe, '--url', base);
+    }
+    verifyFeed(probe, base, sums.map(line => line.slice(0, 64)));
+  } finally { rmSync(probe, { recursive: true, force: true }); }
   writeFileSync('dist/SHA256SUMS', sums.sort().join('\n') + '\n');
 }

@@ -14,7 +14,7 @@ Start with a repository-relative path. Use `repository` and `number` together fo
 | Who asked our team to review? | `SELECT * FROM github_pulls_waiting_on('@octo-org/core')` |
 | Which checks failed? | `SELECT repository, number, detail, node_uri FROM github_pulls_attention WHERE rule = 'github-pulls.failing-check'` |
 | Which changes need a closer look? | `SELECT repository, number, ci, next, url FROM github_pulls_pulls WHERE queue = 'verify'` |
-| What landed this week? | `SELECT * FROM github_pulls_merged(7)` |
+| What landed in the last seven days? | `SELECT * FROM github_pulls_merged(7)` |
 | Which open PRs have been quiet for two weeks? | `SELECT * FROM github_pulls_stale(14)` |
 
 ## Evidence
@@ -32,6 +32,6 @@ Read `github-pulls://octo-org/octo-repo/pulls/7.rqlobject`. Append `#symbol=chec
 
 Descriptions keep up to 16,000 UTF-16 code units. The newest 50 submitted reviews keep up to 400 each. Decisions use the latest decisive review per reviewer across all pages. `github_pulls_closes` recognises closing keywords in the retained description for the default branch. Check GitHub for manually linked issues or quoted examples.
 
-The connector polls for updates every 15 minutes and reconciles the full window daily. Pending checks and unknown mergeability get another look for up to a day. A finished check or base change can stay invisible until the next full refresh. `status_since` is when this check state was first seen. It is not the last poll time. Read up to 1,000 check runs, retain 100 with failures and unfinished jobs first, and use GitHub's combined status beyond the first 100 commit statuses.
+The connector polls for updates every 15 minutes and reconciles the full window daily. Pending checks and unknown mergeability get another look for up to a day. A finished check or base change can stay invisible until the next full refresh. `status_since` is when this check state was first seen. It is not the last poll time. The connector reads up to 1,000 check runs, retains 100 with failures and unfinished jobs first, and uses GitHub's combined status beyond the first 100 commit statuses.
 
 At 60 requests per minute, a first import can take time. Budget four listing requests for a small repository, plus five per open PR and three per recent closed PR before pagination. Another page or a rate-limit wait adds to that. For the exact import state, check `rql import list`.

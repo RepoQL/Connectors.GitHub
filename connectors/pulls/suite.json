@@ -6699,7 +6699,7 @@
           },
           "overview.md": {
             "contains": [
-              "0 open, of which 0 ready to merge and 0 blocked, 0 of them drafts; 0 merged"
+              "0 open · 0 merge candidates · 0 to verify · 0 blocked. In the last 30 days, 0 merged"
             ]
           }
         },

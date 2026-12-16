@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Test source and installed packages
+    name: Test source and compiled packages
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
