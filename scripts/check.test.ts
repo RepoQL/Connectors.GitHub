@@ -10,13 +10,14 @@ import { sha256 } from './tools.ts';
 
 const read = (p: string, folder = 'pulls') => readFileSync('connectors/' + folder + '/' + p, 'utf8');
 
-for (const [folder, targets] of [['pulls', 4], ['issues', 3]] as const) {
+for (const [folder, targets] of [['pulls', 4], ['issues', 3], ['actions', 2]] as const) {
   test(folder + ' polling needs neither an inbound URL nor a signing key', () => {
     const polling = read('manifest.yaml', folder);
     const webhook = read('manifest.webhooks.yaml', folder);
     assert.doesNotMatch(polling, /webhook|mapEvent/i);
     assert.match(webhook, /scheme: hmac-sha256, secret: GITHUB_WEBHOOK_SECRET, header: X-Hub-Signature-256, prefix: sha256=/);
-    assert.equal(polling.slice(polling.indexOf('recordsVersion:')),
+    const expected = polling.slice(polling.indexOf('recordsVersion:'));
+    assert.equal(folder === 'actions' ? expected.replace('fetchIntervalSeconds: 900', 'fetchIntervalSeconds: 3600') : expected,
       webhook.slice(webhook.indexOf('recordsVersion:'), webhook.indexOf('  - name: GITHUB_WEBHOOK_SECRET')));
     assert.equal(polling.match(/^  version: .+$/m)?.[0], webhook.match(/^  version: .+$/m)?.[0]);
   });

@@ -1,0 +1,261 @@
+{
+  "description": "Public metadata from the anonymous GitHub organization listing, with unused fields omitted.",
+  "import": "github-repositories://RepoQL",
+  "generations": [
+    {
+      "name": "Discover an import by owner or topic",
+      "clock": "2026-12-18T10:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/orgs/RepoQL/repos?type=public&sort=full_name&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "id": 1498753915,
+              "owner": {
+                "login": "RepoQL"
+              },
+              "full_name": "RepoQL/Connectors.GitHub",
+              "html_url": "https://github.com/RepoQL/Connectors.GitHub",
+              "description": "GitHub connectors for RepoQL. Find pull requests that touch your code, follow reviews and check merge blockers. Install a package or fork a connector.",
+              "topics": [],
+              "language": "TypeScript",
+              "visibility": "public",
+              "archived": false,
+              "disabled": false,
+              "fork": false,
+              "default_branch": "main",
+              "pushed_at": "2026-12-16T10:51:55Z",
+              "updated_at": "2026-12-16T10:07:05Z",
+              "has_issues": true,
+              "license": {
+                "spdx_id": "MIT"
+              }
+            },
+            {
+              "id": 1497425919,
+              "owner": {
+                "login": "RepoQL"
+              },
+              "full_name": "RepoQL/Connectors.Recall",
+              "html_url": "https://github.com/RepoQL/Connectors.Recall",
+              "description": "Find earlier Claude Code, Codex and pi conversations by question or project file. A RepoQL connector for tracing decisions across sessions.",
+              "topics": [
+                "claude-code",
+                "codex",
+                "pi-agent",
+                "repoql",
+                "typescript"
+              ],
+              "language": "TypeScript",
+              "visibility": "public",
+              "archived": false,
+              "disabled": false,
+              "fork": false,
+              "default_branch": "main",
+              "pushed_at": "2026-12-18T07:27:24Z",
+              "updated_at": "2026-12-15T07:33:03Z",
+              "has_issues": true,
+              "license": {
+                "spdx_id": "MIT"
+              }
+            },
+            {
+              "id": 1501567873,
+              "owner": {
+                "login": "RepoQL"
+              },
+              "full_name": "RepoQL/Connectors.Reddit",
+              "html_url": "https://github.com/RepoQL/Connectors.Reddit",
+              "description": "Search Reddit discussions by topic or exact text, follow a reply chain and check what the original poster said next. A RepoQL connector for Arctic Shift.",
+              "topics": [],
+              "language": "TypeScript",
+              "visibility": "public",
+              "archived": false,
+              "disabled": false,
+              "fork": false,
+              "default_branch": "main",
+              "pushed_at": "2026-12-18T08:10:43Z",
+              "updated_at": "2026-12-18T08:10:48Z",
+              "has_issues": true,
+              "license": {
+                "spdx_id": "MIT"
+              }
+            },
+            {
+              "id": 1437699307,
+              "owner": {
+                "login": "RepoQL"
+              },
+              "full_name": "RepoQL/Github.Samples",
+              "html_url": "https://github.com/RepoQL/Github.Samples",
+              "description": "Ready-to-use samples for RepoQL on GitHub: a code review agent for pull requests, as GitHub Actions.",
+              "topics": [],
+              "language": "TypeScript",
+              "visibility": "public",
+              "archived": false,
+              "disabled": false,
+              "fork": false,
+              "default_branch": "main",
+              "pushed_at": "2026-10-29T02:52:33Z",
+              "updated_at": "2026-10-29T01:07:24Z",
+              "has_issues": true,
+              "license": {
+                "spdx_id": "MIT"
+              }
+            },
+            {
+              "id": 1308685103,
+              "owner": {
+                "login": "RepoQL"
+              },
+              "full_name": "RepoQL/homebrew-tap",
+              "html_url": "https://github.com/RepoQL/homebrew-tap",
+              "description": "A homebrew cask for installing repoql",
+              "topics": [],
+              "language": "Ruby",
+              "visibility": "public",
+              "archived": false,
+              "disabled": false,
+              "fork": false,
+              "default_branch": "main",
+              "pushed_at": "2026-12-15T10:17:44Z",
+              "updated_at": "2026-11-08T22:14:14Z",
+              "has_issues": true,
+              "license": null
+            },
+            {
+              "id": 1154249026,
+              "owner": {
+                "login": "RepoQL"
+              },
+              "full_name": "RepoQL/RepoQL",
+              "html_url": "https://github.com/RepoQL/RepoQL",
+              "description": "Local MCP server for codebase indexing and semantic code search. Claude Code, Codex and Cursor can find code across repositories and query the code graph with SQL.",
+              "topics": [
+                "ai-coding-agents",
+                "claude-code",
+                "code-graph",
+                "code-intelligence",
+                "code-review",
+                "code-search",
+                "codebase-indexing",
+                "codex",
+                "cursor",
+                "mcp-server",
+                "model-context-protocol",
+                "semantic-search"
+              ],
+              "language": "Python",
+              "visibility": "public",
+              "archived": false,
+              "disabled": false,
+              "fork": false,
+              "default_branch": "main",
+              "pushed_at": "2026-12-18T07:57:33Z",
+              "updated_at": "2026-12-17T01:23:07Z",
+              "has_issues": true,
+              "license": {
+                "spdx_id": "MIT"
+              }
+            },
+            {
+              "id": 1286998222,
+              "owner": {
+                "login": "RepoQL"
+              },
+              "full_name": "RepoQL/RepoQL.Aspire",
+              "html_url": "https://github.com/RepoQL/RepoQL.Aspire",
+              "description": "Nuget package that allows you to send all telemetry from your aspire host to repoql",
+              "topics": [],
+              "language": "C#",
+              "visibility": "public",
+              "archived": false,
+              "disabled": false,
+              "fork": false,
+              "default_branch": "main",
+              "pushed_at": "2026-09-30T21:21:11Z",
+              "updated_at": "2026-09-30T21:21:17Z",
+              "has_issues": true,
+              "license": {
+                "spdx_id": "MIT"
+              }
+            },
+            {
+              "id": 1447648079,
+              "owner": {
+                "login": "RepoQL"
+              },
+              "full_name": "RepoQL/RepoQL.Connectors",
+              "html_url": "https://github.com/RepoQL/RepoQL.Connectors",
+              "description": "Ready-to-use RepoQL connectors, written to be copied and changed: the first copies publicly reported vulnerabilities (CVEs) beside your code.",
+              "topics": [],
+              "language": "TypeScript",
+              "visibility": "public",
+              "archived": false,
+              "disabled": false,
+              "fork": false,
+              "default_branch": "main",
+              "pushed_at": "2026-11-18T09:15:32Z",
+              "updated_at": "2026-11-11T22:39:14Z",
+              "has_issues": true,
+              "license": {
+                "spdx_id": "MIT"
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "warnings": [],
+        "concepts": 1,
+        "terms": 1,
+        "collections": {
+          "repositories": 8
+        },
+        "paths": {
+          "overview.md": {
+            "contains": [
+              "8 repositories across 1 owner"
+            ]
+          },
+          "repositories/1498753915.rqlobject": {
+            "contains": [
+              "GitHub connectors for RepoQL",
+              "github://RepoQL/Connectors.GitHub"
+            ]
+          }
+        },
+        "views": {
+          "github_repositories_directory": {
+            "rows": 8,
+            "contains": [
+              {
+                "repository": "RepoQL/Connectors.GitHub",
+                "visibility": "public",
+                "code_uri": "github://RepoQL/Connectors.GitHub",
+                "actions_uri": "github-actions://RepoQL/Connectors.GitHub",
+                "push": null,
+                "access_mode": "public",
+                "directory": "github-repositories://RepoQL/"
+              }
+            ]
+          },
+          "github_repositories_owned_by('@repoql')": {
+            "rows": 8
+          },
+          "github_repositories_topic('CodeX')": {
+            "rows": 2,
+            "contains": [
+              {
+                "repository": "RepoQL/Connectors.Recall"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

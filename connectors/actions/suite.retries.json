@@ -1,0 +1,177 @@
+{
+  "description": "Synthetic rows in the local database test the recovery query without simulating a GitHub response.",
+  "import": "github-actions://octo-org/octo-repo",
+  "generations": [
+    {
+      "name": "Only a uniquely named job can be matched to a later successful attempt",
+      "clock": "2026-12-18T10:00:00Z",
+      "pass": "none",
+      "rows": {
+        "runs/123": {
+          "value": {
+            "repository": "octo-org/octo-repo",
+            "run_id": 123,
+            "workflow_id": 456071912,
+            "workflow": "Verify GitHub connectors",
+            "workflow_path": ".github/workflows/verify.yml",
+            "run_number": 1,
+            "attempt": 2,
+            "event": "pull_request",
+            "branch": "codex/github-pull-requests",
+            "head_sha": "6a58686313294b84ab9836e35a38f929462a9027",
+            "pulls": [],
+            "status": "completed",
+            "conclusion": "success",
+            "created": "2026-12-16T05:23:35Z",
+            "updated": "2026-12-16T05:24:40Z",
+            "started": "2026-12-16T05:23:35Z",
+            "url": "https://github.com/octo-org/octo-repo/actions/runs/123",
+            "job_ids": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ],
+            "pending": false
+          }
+        },
+        "jobs/1": {
+          "value": {
+            "job_id": 1,
+            "attempt": 1,
+            "name": "unit",
+            "url": "https://github.com/octo-org/octo-repo/actions/runs/123/job/1",
+            "status": "completed",
+            "conclusion": "failure",
+            "runner": "GitHub Actions 1000014896",
+            "runner_group": "GitHub Actions",
+            "labels": [
+              "ubuntu-24.04"
+            ],
+            "created": "2026-12-16T05:23:36Z",
+            "started": "2026-12-16T05:23:40Z",
+            "completed": "2026-12-16T05:24:40Z",
+            "steps": []
+          }
+        },
+        "jobs/2": {
+          "value": {
+            "job_id": 2,
+            "attempt": 1,
+            "name": "duplicate",
+            "url": "https://github.com/octo-org/octo-repo/actions/runs/123/job/2",
+            "status": "completed",
+            "conclusion": "failure",
+            "runner": "GitHub Actions 1000014896",
+            "runner_group": "GitHub Actions",
+            "labels": [
+              "ubuntu-24.04"
+            ],
+            "created": "2026-12-16T05:23:36Z",
+            "started": "2026-12-16T05:23:40Z",
+            "completed": "2026-12-16T05:24:40Z",
+            "steps": []
+          }
+        },
+        "jobs/3": {
+          "value": {
+            "job_id": 3,
+            "attempt": 1,
+            "name": "duplicate",
+            "url": "https://github.com/octo-org/octo-repo/actions/runs/123/job/3",
+            "status": "completed",
+            "conclusion": "failure",
+            "runner": "GitHub Actions 1000014896",
+            "runner_group": "GitHub Actions",
+            "labels": [
+              "ubuntu-24.04"
+            ],
+            "created": "2026-12-16T05:23:36Z",
+            "started": "2026-12-16T05:23:40Z",
+            "completed": "2026-12-16T05:24:40Z",
+            "steps": []
+          }
+        },
+        "jobs/4": {
+          "value": {
+            "job_id": 4,
+            "attempt": 2,
+            "name": "unit",
+            "url": "https://github.com/octo-org/octo-repo/actions/runs/123/job/4",
+            "status": "completed",
+            "conclusion": "success",
+            "runner": "GitHub Actions 1000014896",
+            "runner_group": "GitHub Actions",
+            "labels": [
+              "ubuntu-24.04"
+            ],
+            "created": "2026-12-16T05:23:36Z",
+            "started": "2026-12-16T05:23:40Z",
+            "completed": "2026-12-16T05:24:40Z",
+            "steps": []
+          }
+        },
+        "jobs/5": {
+          "value": {
+            "job_id": 5,
+            "attempt": 2,
+            "name": "duplicate",
+            "url": "https://github.com/octo-org/octo-repo/actions/runs/123/job/5",
+            "status": "completed",
+            "conclusion": "success",
+            "runner": "GitHub Actions 1000014896",
+            "runner_group": "GitHub Actions",
+            "labels": [
+              "ubuntu-24.04"
+            ],
+            "created": "2026-12-16T05:23:36Z",
+            "started": "2026-12-16T05:23:40Z",
+            "completed": "2026-12-16T05:24:40Z",
+            "steps": []
+          }
+        },
+        "jobs/6": {
+          "value": {
+            "job_id": 6,
+            "attempt": 2,
+            "name": "unrelated",
+            "url": "https://github.com/octo-org/octo-repo/actions/runs/123/job/6",
+            "status": "completed",
+            "conclusion": "success",
+            "runner": "GitHub Actions 1000014896",
+            "runner_group": "GitHub Actions",
+            "labels": [
+              "ubuntu-24.04"
+            ],
+            "created": "2026-12-16T05:23:36Z",
+            "started": "2026-12-16T05:23:40Z",
+            "completed": "2026-12-16T05:24:40Z",
+            "steps": []
+          }
+        }
+      },
+      "expect": {
+        "views": {
+          "github_actions_recoveries": {
+            "rows": 1,
+            "contains": [
+              {
+                "job": "unit",
+                "failed_attempt": 1,
+                "passed_attempt": 2
+              }
+            ]
+          },
+          "github_actions_job_runs": {
+            "rows": 6
+          },
+          "github_actions_failures": {
+            "rows": 3
+          }
+        }
+      }
+    }
+  ]
+}

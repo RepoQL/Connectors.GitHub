@@ -1,0 +1,370 @@
+{
+  "description": "Public fields from GitHub GET /user/repos, filtered to two public connector repositories. Paging, error and access transitions exercise reconciliation.",
+  "import": "github-repositories://RepoQL/accessible",
+  "generations": [
+    {
+      "name": "Resume the second page after GitHub throttles the token",
+      "clock": "2026-12-18T10:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user/repos?sort=full_name&direction=asc&per_page=100&page=1",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 200,
+          "headers": {
+            "link": "<https://api.github.com/user/repos?page=2>; rel=\"next\""
+          },
+          "json": [
+            {
+              "archived": false,
+              "default_branch": "master",
+              "description": "My first repository on GitHub!",
+              "disabled": false,
+              "fork": false,
+              "full_name": "octocat/Hello-World",
+              "has_issues": true,
+              "html_url": "https://github.com/octocat/Hello-World",
+              "id": 1296269,
+              "language": null,
+              "license": null,
+              "owner": {
+                "login": "octocat"
+              },
+              "pushed_at": "2024-08-20T23:54:42Z",
+              "topics": [],
+              "updated_at": "2026-12-18T06:06:25Z",
+              "visibility": "public"
+            },
+            {
+              "archived": false,
+              "default_branch": "main",
+              "description": "GitHub connectors for RepoQL. Find pull requests that touch your code, follow reviews and check merge blockers. Install a package or fork a connector.",
+              "disabled": false,
+              "fork": false,
+              "full_name": "RepoQL/Connectors.GitHub",
+              "has_issues": true,
+              "html_url": "https://github.com/RepoQL/Connectors.GitHub",
+              "id": 1498753915,
+              "language": "TypeScript",
+              "license": {
+                "spdx_id": "MIT"
+              },
+              "owner": {
+                "login": "RepoQL"
+              },
+              "pushed_at": "2026-12-16T10:51:55Z",
+              "topics": [],
+              "updated_at": "2026-12-16T10:07:05Z",
+              "visibility": "public"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user/repos?sort=full_name&direction=asc&per_page=100&page=2",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 403,
+          "headers": {
+            "retry-after": "3"
+          },
+          "json": {}
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user/repos?sort=full_name&direction=asc&per_page=100&page=2",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 200,
+          "headers": {},
+          "json": [
+            {
+              "archived": false,
+              "default_branch": "main",
+              "description": "Find earlier Claude Code, Codex and pi conversations by question or project file. A RepoQL connector for tracing decisions across sessions.",
+              "disabled": false,
+              "fork": false,
+              "full_name": "RepoQL/Connectors.Recall",
+              "has_issues": true,
+              "html_url": "https://github.com/RepoQL/Connectors.Recall",
+              "id": 1497425919,
+              "language": "TypeScript",
+              "license": {
+                "spdx_id": "MIT"
+              },
+              "owner": {
+                "login": "RepoQL"
+              },
+              "pushed_at": "2026-12-18T07:27:24Z",
+              "topics": [
+                "claude-code",
+                "codex",
+                "pi-agent",
+                "repoql",
+                "typescript"
+              ],
+              "updated_at": "2026-12-15T07:33:03Z",
+              "visibility": "public"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "views": {
+          "github_repositories_directory": {
+            "rows": 2,
+            "contains": [
+              {
+                "access_mode": "accessible",
+                "owner": "RepoQL"
+              }
+            ]
+          }
+        }
+      },
+      "stopAfterChecks": 0
+    },
+    {
+      "name": "A partial organization response cannot retire a repository",
+      "clock": "2026-12-18T12:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user/repos?sort=full_name&direction=asc&per_page=100&page=1",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 200,
+          "headers": {
+            "x-github-sso": "partial-results; organizations=1"
+          },
+          "json": [
+            {
+              "archived": false,
+              "default_branch": "main",
+              "description": "Find earlier Claude Code, Codex and pi conversations by question or project file. A RepoQL connector for tracing decisions across sessions.",
+              "disabled": false,
+              "fork": false,
+              "full_name": "RepoQL/Connectors.Recall",
+              "has_issues": true,
+              "html_url": "https://github.com/RepoQL/Connectors.Recall",
+              "id": 1497425919,
+              "language": "TypeScript",
+              "license": {
+                "spdx_id": "MIT"
+              },
+              "owner": {
+                "login": "RepoQL"
+              },
+              "pushed_at": "2026-12-18T07:27:24Z",
+              "topics": [
+                "claude-code",
+                "codex",
+                "pi-agent",
+                "repoql",
+                "typescript"
+              ],
+              "updated_at": "2026-12-15T07:33:03Z",
+              "visibility": "public"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "failed": true,
+        "views": {
+          "github_repositories_directory": {
+            "rows": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "A missing page is not an empty page",
+      "clock": "2026-12-18T13:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user/repos?sort=full_name&direction=asc&per_page=100&page=1",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 200,
+          "headers": {
+            "link": "<https://api.github.com/user/repos?page=2>; rel=\"next\""
+          },
+          "json": [
+            {
+              "archived": false,
+              "default_branch": "main",
+              "description": "GitHub connectors for RepoQL. Find pull requests that touch your code, follow reviews and check merge blockers. Install a package or fork a connector.",
+              "disabled": false,
+              "fork": false,
+              "full_name": "RepoQL/Connectors.GitHub",
+              "has_issues": true,
+              "html_url": "https://github.com/RepoQL/Connectors.GitHub",
+              "id": 1498753915,
+              "language": "TypeScript",
+              "license": {
+                "spdx_id": "MIT"
+              },
+              "owner": {
+                "login": "RepoQL"
+              },
+              "pushed_at": "2026-12-16T10:51:55Z",
+              "topics": [],
+              "updated_at": "2026-12-16T10:07:05Z",
+              "visibility": "public"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user/repos?sort=full_name&direction=asc&per_page=100&page=2",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 403,
+          "headers": {},
+          "json": {}
+        }
+      ],
+      "expect": {
+        "failed": true,
+        "views": {
+          "github_repositories_directory": {
+            "rows": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "Reject incomplete metadata",
+      "clock": "2026-12-18T14:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user/repos?sort=full_name&direction=asc&per_page=100&page=1",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 200,
+          "headers": {},
+          "json": [
+            {
+              "id": 1498753915
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "failed": true,
+        "views": {
+          "github_repositories_directory": {
+            "rows": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "An access change removes the old file even if the surviving repository did not change",
+      "clock": "2026-12-18T15:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user/repos?sort=full_name&direction=asc&per_page=100&page=1",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 200,
+          "headers": {},
+          "json": [
+            {
+              "archived": false,
+              "default_branch": "main",
+              "description": "Find earlier Claude Code, Codex and pi conversations by question or project file. A RepoQL connector for tracing decisions across sessions.",
+              "disabled": false,
+              "fork": false,
+              "full_name": "RepoQL/Connectors.Recall",
+              "has_issues": true,
+              "html_url": "https://github.com/RepoQL/Connectors.Recall",
+              "id": 1497425919,
+              "language": "TypeScript",
+              "license": {
+                "spdx_id": "MIT"
+              },
+              "owner": {
+                "login": "RepoQL"
+              },
+              "pushed_at": "2026-12-18T07:27:24Z",
+              "topics": [
+                "claude-code",
+                "codex",
+                "pi-agent",
+                "repoql",
+                "typescript"
+              ],
+              "updated_at": "2026-12-15T07:33:03Z",
+              "visibility": "public"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "paths": {
+          "repositories/1498753915.rqlobject": {
+            "absent": true
+          }
+        },
+        "views": {
+          "github_repositories_directory": {
+            "rows": 1,
+            "contains": [
+              {
+                "repository": "RepoQL/Connectors.Recall"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "A verified empty listing removes the final entry",
+      "clock": "2026-12-18T16:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user/repos?sort=full_name&direction=asc&per_page=100&page=1",
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "status": 200,
+          "headers": {},
+          "json": []
+        }
+      ],
+      "expect": {
+        "paths": {
+          "repositories/1497425919.rqlobject": {
+            "absent": true
+          }
+        },
+        "views": {
+          "github_repositories_directory": {
+            "rows": 0
+          }
+        }
+      }
+    }
+  ]
+}
