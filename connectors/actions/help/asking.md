@@ -42,6 +42,20 @@ GROUP BY repository, workflow, job ORDER BY runner_seconds DESC;
 
 `github_actions_runners` groups by repository, runner group and runner name. Missing durations are null. Jobs can overlap, and time from creation to start can include dependencies. These figures measure execution history. Billing also depends on the runner and plan.
 
+## Is a job getting slower?
+
+```sql
+SELECT repository, workflow_id, job, date_trunc('week', started) AS week_start,
+       count(*) AS samples, median(job_seconds) AS median_seconds,
+       quantile_cont(job_seconds, 0.95) AS p95_seconds
+FROM github_actions_job_runs
+WHERE conclusion = 'success' AND job_seconds IS NOT NULL
+GROUP BY repository, workflow_id, job, week_start
+ORDER BY repository, workflow_id, job, week_start;
+```
+
+An import starts with 30 days and accumulates history. Check sample counts and runner changes before comparing weeks. The first and current weeks can be partial. Recreating the import loses older observations.
+
 ## Match a pull request or workflow
 
 With Pulls installed, compare the current PR head to the source revision GitHub reports for each run. Empty PR associations are common. A shared commit can match more than one PR.

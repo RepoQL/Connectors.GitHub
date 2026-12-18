@@ -3,7 +3,10 @@
 import { Connector, InvalidImport, RateLimited, rqlObject, markdown,
   type Changes, type CloudEvent, type EventOutcome, type FetchResult, type ImportTarget, type ImportUri } from 'repoql:connector';
 
-const HISTORY_SECONDS = 30 * 86400;
+const BACKFILL = 30 * 86400;
+const OVERLAP = 120;       // Clock skew and delayed visibility in the run listing.
+const FOLLOW_LIMIT = 8;    // Older unfinished runs revisited per poll, least recently checked first.
+const FAILURE_COOLDOWN = 300; // Coalesce failed matrix jobs per run. Never delays workflow completion.
 const PAGE = 100;
 const SEARCH_LIMIT = 1000; // GitHub caps each filtered run search.
 const MAX_JOBS = 1000;     // Across attempts. Do not publish a partial matrix as complete.
@@ -29,8 +32,9 @@ type Job = {
   created: string | null; started: string | null; completed: string | null; steps: Step[];
 };
 interface Window { from: number; to: number; page: number; total?: number }
-interface Progress {
-  windows: Window[]; pending: string[]; target: number; since: string; until: string;
+interface Coverage { since: string; until: string }
+interface Progress extends Coverage {
+  windows: Window[]; pending: string[]; follow: string[]; target: number;
   jobsPage: number; jobsTotal?: number;
 }
 class Wait extends Error {
@@ -99,13 +103,26 @@ export default class GitHubActions extends Connector {
   }
   private get repo() { return (this.import!.target as { repository: string }).repository; }
 
-  // A rerun can change a weeks-old record. Scan the bounded listing on every poll,
-  // then read jobs only for new, changed or still-running workflows.
-  async fetch(cursor?: string): Promise<FetchResult> {
-    const to = Math.floor(Date.parse(this.clock.now()) / 1000), from = to - HISTORY_SECONDS;
-    const at: Progress = cursor ? JSON.parse(cursor) : {
-      windows: [{ from, to, page: 1 }], pending: [], target: 0, jobsPage: 1, since: timestamp(from), until: timestamp(to),
+  // GitHub filters by creation time, not update time. Overlap the previous successful
+  // poll, catch up after downtime and periodically reconcile older reruns.
+  private start(): Progress {
+    const previous = this.db.get<Coverage>('state', 'coverage');
+    const now = Math.floor(Date.parse(this.clock.now()) / 1000);
+    const last = previous ? Math.floor(Date.parse(previous.until) / 1000) : now;
+    const to = Math.max(last, now);
+    const from = previous && !this.pass?.full ? last - OVERLAP : Math.min(last - OVERLAP, to - BACKFILL);
+    const since = timestamp(from);
+    const follow = this.keys ? [] : this.db.query(
+      "SELECT key FROM kv WHERE collection='active' AND (value->>'created') < $1 ORDER BY time, key LIMIT " + FOLLOW_LIMIT,
+      [since]).map(row => String(row.key));
+    return {
+      windows: [{ from, to, page: 1 }], pending: [], follow, target: 0, jobsPage: 1,
+      since: previous && previous.since < since ? previous.since : since, until: timestamp(to),
     };
+  }
+
+  async fetch(cursor?: string): Promise<FetchResult> {
+    const at: Progress = cursor ? JSON.parse(cursor) : this.start();
     const resume = () => ({ cursor: JSON.stringify(at) });
     try {
       do {
@@ -114,20 +131,18 @@ export default class GitHubActions extends Connector {
         } else if (this.keys) {
           const key = this.keys[at.target];
           if (key === undefined) return {};
-          if (/^[1-9]\d{0,15}$/.test(key)) {
-            const row = this.read('/' + key, true);
-            if (row !== undefined) {
-              const run = runOf(row, this.repo);
-              if (String(run.run_id) !== key) invalid('Mismatched targeted run.');
-              if (run.created >= at.since) this.queue(run, at, true);
-            }
-          }
+          this.target(key, at);
           at.target++;
         } else if (at.windows.length) {
           this.list(at);
+        } else if (at.follow.length) {
+          this.target(at.follow[0], at);
+          at.follow.shift();
         } else {
+          // A bounded listing is never an inventory of history. Older executions
+          // remain available for longitudinal queries even after GitHub drops them.
           this.db.put('state', 'coverage', { since: at.since, until: at.until });
-          return { removeUnseen: this.pass?.full === true };
+          return {};
         }
       } while (!this.signal.aborted);
       return resume();
@@ -136,6 +151,25 @@ export default class GitHubActions extends Connector {
       if (error instanceof Wait) return { ...resume(), wait: error.seconds };
       throw error;
     }
+  }
+
+  private target(hint: string, at: Progress): void {
+    const match = /^(job-)?([1-9]\d{0,15})$/.exec(hint);
+    if (!match) return;
+    const [, job, key] = match;
+    if (job) {
+      const last = this.db.get<number>('failures', key);
+      if (last && Date.parse(at.until) < last + FAILURE_COOLDOWN * 1000) return;
+    }
+    const row = this.read('/' + key, true);
+    if (row === undefined) {
+      // A deleted active run must not occupy the follow-up queue forever.
+      if (!this.keys) this.db.remove('active', key);
+      return;
+    }
+    const run = runOf(row, this.repo);
+    if (String(run.run_id) !== key) invalid('Mismatched targeted run.');
+    this.queue(run, at, !!job);
   }
 
   private list(at: Progress): void {
@@ -162,15 +196,18 @@ export default class GitHubActions extends Connector {
     else { window.total = data.total_count; window.page++; }
   }
 
-  private queue(run: Run, at: Progress, force: boolean): void {
+  private queue(run: Run, at: Progress, earlyFailure: boolean): void {
     const key = String(run.run_id);
     const old = this.db.get<Run>('runs', key);
-    if (old && !old.pending && (old.attempt > run.attempt || old.updated > run.updated ||
-        (!force && old.status === 'completed' && old.attempt === run.attempt && old.updated === run.updated &&
-         old.status === run.status && old.conclusion === run.conclusion && old.head_sha === run.head_sha))) {
-      if (old.job_ids.length) this.db.touch('jobs', old.job_ids);
-      return;
-    }
+    if (old && (old.attempt > run.attempt || old.updated > run.updated)) return;
+    // A late delivery for an already completed matrix must also be coalesced.
+    if (earlyFailure) this.db.put('failures', key, Date.parse(at.until));
+    else if (run.status === 'completed') this.db.remove('failures', key);
+    if (run.status === 'completed') this.db.remove('active', key);
+    else this.db.put('active', key, { created: run.created }, { time: at.until });
+    if (old && !old.pending && old.attempt === run.attempt && old.updated === run.updated &&
+        old.status === run.status && old.conclusion === run.conclusion && old.head_sha === run.head_sha &&
+        (!earlyFailure || run.status === 'completed')) return;
     this.db.put<Run>('runs', key, run, { time: run.updated });
     at.pending.push(key);
   }
@@ -220,9 +257,14 @@ export default class GitHubActions extends Connector {
     for (const byte of bytes) binary += String.fromCharCode(byte);
     const data = JSON.parse(decodeURIComponent(escape(binary)));
     const [owner, repo, ...more] = String(data.repository?.full_name ?? '').split('/');
-    const run = kind === 'workflow_run' ? data.workflow_run?.id : data.workflow_job?.run_id;
+    // One completion signal per workflow. Job events are useful only for an
+    // early failure. Never refresh a matrix for every queued or successful leg.
+    if (data.action !== 'completed') return {};
+    const job = kind === 'workflow_job';
+    if (job && !failed(data.workflow_job?.conclusion)) return {};
+    const run = job ? data.workflow_job?.run_id : data.workflow_run?.id;
     if (more.length || !OWNER.test(owner) || !REPO.test(repo ?? '') || !id(run)) return {};
-    return { keys: ['github-actions://' + owner + '/' + repo + '/' + run] };
+    return { keys: ['github-actions://' + owner + '/' + repo + '/' + (job ? 'job-' : '') + run] };
   }
 
   async render(changes: Changes): Promise<void> {
@@ -271,16 +313,16 @@ export default class GitHubActions extends Connector {
   }
 
   private overview() {
-    const coverage = this.db.get<{ since: string; until: string }>('state', 'coverage');
+    const coverage = this.db.get<Coverage>('state', 'coverage');
     const [stats] = this.db.query("SELECT count(*) AS total, count(*) FILTER (WHERE (value->>'pending')::BOOLEAN) AS pending FROM kv WHERE collection='runs'");
     const failures = this.db.query("SELECT key, value->>'workflow' AS workflow, value->>'run_number' AS num, value->>'updated' AS updated " +
       "FROM kv WHERE collection='runs' AND (value->>'conclusion') IN ('failure','timed_out') ORDER BY updated DESC, key LIMIT 20");
     const lines = ['# ' + this.repo + ' · GitHub Actions', '',
       stats.total + ' workflow runs · ' + stats.pending + ' awaiting job details',
-      coverage ? 'Last completed listing covered runs created from ' + coverage.since + ' through ' + coverage.until + '.' : 'First listing in progress.',
+      coverage ? 'History collected since ' + coverage.since + '. Check rql import list for refresh status.' : 'First listing in progress.',
       '', 'Query github_actions_failures for failed jobs across attempts, github_actions_recoveries for reruns that passed and github_actions_runners for runner time.',
       '', '## Recent runs whose latest result failed or timed out', '',
       ...failures.map(row => '- [' + markdown.inline(String(row.workflow)) + ' #' + row.num + '](' + pathOf(String(row.key)) + ') · ' + row.updated), ''];
-    this.files.write('overview.md', lines.join('\n'), { origin: 'https://github.com/' + this.repo + '/actions', time: coverage?.until });
+    this.files.write('overview.md', lines.join('\n'), { origin: 'https://github.com/' + this.repo + '/actions', time: coverage?.since });
   }
 }

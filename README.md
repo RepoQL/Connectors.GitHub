@@ -67,7 +67,7 @@ WHERE repository = 'octo-org/octo-repo' AND number = 5;
 
 ## Investigate a failed workflow
 
-[Actions](connectors/actions) keeps 30 days of runs, jobs, attempts and steps for one repository. See [queries](connectors/actions/help/asking.md) for runner time, failure counts and PR joins. A separate [webhook package](connectors/actions/help/webhooks.md) accepts signed refreshes.
+[Actions](connectors/actions) starts with 30 days and keeps the runs, attempts, jobs and steps it observes for long-term comparisons. See [queries](connectors/actions/help/asking.md) for runner time, failure counts and PR joins. A separate [webhook package](connectors/actions/help/webhooks.md) accepts signed refreshes.
 
 ```sql
 SELECT workflow, job, failed_steps, failed_attempt, passed_attempt, failed_url, passed_url
