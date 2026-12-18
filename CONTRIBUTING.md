@@ -1,6 +1,6 @@
 # Working on GitHub connectors
 
-Start in [connectors/issues](connectors/issues) for a small reader or [connectors/pulls](connectors/pulls) for graph queries. Neither has npm dependencies. Use [Node.js](.node-version) and the [pinned RepoQL CLI](scripts/repoql.lock.json) to reproduce CI.
+Start in [connectors/issues](connectors/issues) for a small reader or [connectors/pulls](connectors/pulls) for graph queries. The suite has no npm dependencies. Use [Node.js](.node-version) and the [pinned RepoQL CLI](scripts/repoql.lock.json) to reproduce CI.
 
 ## Follow a file
 
@@ -40,6 +40,17 @@ rql connector test connectors/issues/connector.ts --fixtures connectors/issues/s
 
 Read `dist/issue-example/workspace/triage.md`. The issue URL for #5 also appears in the closing references on PR #7. [The join](connectors/issues/sql/pull_requests.sql) uses the common object catalog so the Issues connector works even when Pulls is absent. The pagination fixture covers a full page of PRs followed by a single issue with 101 comments.
 
+## Check the directory and CI history
+
+```sh
+rql connector test connectors/repositories/connector.ts --fixtures connectors/repositories/suite.example.json
+rql connector test connectors/actions/connector.ts --fixtures connectors/actions/suite.example.json
+```
+
+The public directory fixture contains projected GitHub metadata. Keep public output independent of the viewer and the clock. The authenticated fixtures exercise owner filtering, account matching, partial SSO results and revoked access. Never commit private directory entries.
+
+The Actions example follows a packaging failure through its workflow, job and step. The lifecycle suite covers warm polls, throttling and missing targets. The webhook build replays the targeted reads. The retry fixture starts from database rows to test matching without attributing synthetic attempts to a real workflow.
+
 ## Build the packages
 
 Commit the source you want to identify in the package metadata. Move any previous packages out of `dist`, then run the following command from a checkout with a GitHub origin.
@@ -48,7 +59,7 @@ Commit the source you want to identify in the package metadata. Move any previou
 node scripts/package.ts
 ```
 
-It stages each manifest separately, checks the source example, builds the package, inspects its contents and runs the suites against the package. Find the four `.nupkg` files and `SHA256SUMS` in `dist`. For a single polling build while iterating, run `rql connector pack connectors/pulls/connector.ts --out dist`.
+It stages each manifest separately, checks the source example, builds the package, inspects its contents and runs the suites against the package. Find the seven `.nupkg` files and `SHA256SUMS` in `dist`. For a single polling build while iterating, run `rql connector pack connectors/pulls/connector.ts --out dist`.
 
 ## Fork or add a connector
 

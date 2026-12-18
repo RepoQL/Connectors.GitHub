@@ -1,8 +1,20 @@
 # GitHub connectors for RepoQL
 
-[Pull requests](connectors/pulls) · [Issues](connectors/issues) · [Packages for RepoQL 2.0](https://github.com/RepoQL/Connectors.GitHub/releases/tag/v1.0.0-preview.1) · [Build and fork](CONTRIBUTING.md)
+[Repositories](connectors/repositories) · [Pull requests](connectors/pulls) · [Issues](connectors/issues) · [Actions](connectors/actions) · [Published preview.1 packages](https://github.com/RepoQL/Connectors.GitHub/releases/tag/v1.0.0-preview.1) · [Build and fork](CONTRIBUTING.md)
 
-Before you edit a file, find out who else is changing it.
+## Find a repository
+
+Start with an organization name. `github-repositories://RepoQL` lists its public repositories without a token. The [directory](connectors/repositories) also supports a token-scoped owner or a signed-in user's repositories across organizations. Source files and CI history are separate imports.
+
+```sql
+SELECT repository, description, code_uri, actions_uri
+FROM github_repositories_owned_by('RepoQL')
+WHERE NOT archived AND language = 'TypeScript';
+```
+
+The directory and Actions are in the preview.2 [source build](CONTRIBUTING.md#build-the-packages). The published preview.1 contains Pulls and Issues.
+
+## Who else is editing a file?
 
 ```sql
 SELECT number, title, author, state, ci
@@ -53,6 +65,18 @@ FROM github_issues_pull_requests
 WHERE repository = 'octo-org/octo-repo' AND number = 5;
 ```
 
+## Investigate a failed workflow
+
+[Actions](connectors/actions) keeps 30 days of runs, jobs, attempts and steps for one repository. See [queries](connectors/actions/help/asking.md) for runner time, failure counts and PR joins. A separate [webhook package](connectors/actions/help/webhooks.md) accepts signed refreshes.
+
+```sql
+SELECT workflow, job, failed_steps, failed_attempt, passed_attempt, failed_url, passed_url
+FROM github_actions_recoveries
+WHERE repository = 'RepoQL/Connectors.GitHub';
+```
+
+The query matches a failed job to a later pass within the same run. It excludes ambiguous job names. The connector never downloads logs or artifacts.
+
 ## Try it offline
 
 From a checkout with [RepoQL 2.0](https://github.com/RepoQL/RepoQL) installed, run the example without a token or a GitHub connection.
@@ -66,4 +90,4 @@ Open `dist/example/workspace/open.md` from the repository root. The test also ru
 
 ## Fork a connector
 
-Copy [connectors/pulls](connectors/pulls) or [connectors/issues](connectors/issues) with the [MIT licence](LICENSE). The package contains the compiled connector, SQL and help. Pull requests teach nine concepts and five vocabulary entries. Issues teach six concepts and four terms. The folder also includes the TypeScript and fixtures, so you can change how the queue works and replay the same example. [Build, test and package](CONTRIBUTING.md).
+Copy one directory under [connectors](connectors) with the [MIT licence](LICENSE). The package contains the compiled connector, SQL and help. Pull requests teach nine concepts and five vocabulary entries. Issues teach six concepts and four terms. The folder also includes the TypeScript and fixtures, so you can change how the queue works and replay the same example. [Build, test and package](CONTRIBUTING.md).

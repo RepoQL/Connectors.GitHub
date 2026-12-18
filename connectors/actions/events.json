@@ -1,0 +1,33 @@
+{
+  "49778553547": [
+    {
+      "specversion": "1.0",
+      "id": "workflow_run",
+      "source": "/connectors/github-actions/webhook",
+      "type": "ai.repoql.webhook",
+      "datacontenttype": "application/json",
+      "data_base64": "eyJyZXBvc2l0b3J5Ijp7ImZ1bGxfbmFtZSI6IlJlcG9RTC9Db25uZWN0b3JzLkdpdEh1YiJ9LCJ3b3JrZmxvd19ydW4iOnsiaWQiOjQ5Nzc4NTUzNTQ3fX0=",
+      "repoqlheaders": "{\"x-github-event\":\"workflow_run\"}"
+    },
+    {
+      "specversion": "1.0",
+      "id": "ping",
+      "source": "/connectors/github-actions/webhook",
+      "type": "ai.repoql.webhook",
+      "datacontenttype": "application/json",
+      "data_base64": "eyJyZXBvc2l0b3J5Ijp7ImZ1bGxfbmFtZSI6IlJlcG9RTC9Db25uZWN0b3JzLkdpdEh1YiJ9LCJwaW5nIjp7InJ1bl9pZCI6NDk3MjYwNTQzNjd9fQ==",
+      "repoqlheaders": "{\"x-github-event\":\"ping\"}"
+    }
+  ],
+  "49726054367": [
+    {
+      "specversion": "1.0",
+      "id": "workflow_job",
+      "source": "/connectors/github-actions/webhook",
+      "type": "ai.repoql.webhook",
+      "datacontenttype": "application/json",
+      "data_base64": "eyJyZXBvc2l0b3J5Ijp7ImZ1bGxfbmFtZSI6IlJlcG9RTC9Db25uZWN0b3JzLkdpdEh1YiJ9LCJ3b3JrZmxvd19qb2IiOnsicnVuX2lkIjo0OTcyNjA1NDM2N319",
+      "repoqlheaders": "{\"x-github-event\":\"workflow_job\"}"
+    }
+  ]
+}

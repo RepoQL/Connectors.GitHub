@@ -1,0 +1,37 @@
+package:
+  id: RepoQL.Connectors.GitHub.Actions.Webhooks
+  version: 1.0.0-preview.2
+  authors: RepoQL
+scheme: github-actions
+title: GitHub Actions with webhooks
+summary: Accept signed refreshes through an uplink. Investigate failing steps, reruns and runner time in one repository. Reads the last 30 days of workflow and job metadata without downloading logs or artifacts.
+calls: [parse, fetch, render, mapEvent]
+recordsVersion: 1
+uri:
+  example: github-actions://octo-org/octo-repo
+fetchIntervalSeconds: 900
+fullFetchIntervalSeconds: 900
+maxValueBytes: 131072
+network:
+  hosts:
+    - url: https://api.github.com/repos/*/*/actions/runs
+      note: Lists workflow runs by creation time, including branch names, commits and associated pull request numbers.
+      auth: [{ bearer: GITHUB_TOKEN }]
+    - url: https://api.github.com/repos/*/*/actions/runs/*
+      note: Reads a workflow run by ID for a targeted refresh.
+      auth: [{ bearer: GITHUB_TOKEN }]
+    - url: https://api.github.com/repos/*/*/actions/runs/*/jobs
+      note: Lists jobs for all attempts, including runner names and labels, step names, results and timestamps.
+      auth: [{ bearer: GITHUB_TOKEN }]
+  requestsPerMinute: 60
+secrets:
+  - name: GITHUB_TOKEN
+    note: Select only the repositories to import. Grant Actions read access on a fine-grained token. Use a separate token for the directory.
+    link: https://github.com/settings/personal-access-tokens
+  - name: GITHUB_WEBHOOK_SECRET
+    note: Shared HMAC secret for GitHub deliveries to this installation. Set the same secret on each subscribed repository.
+    link: https://docs.github.com/en/webhooks/using-webhooks/creating-webhooks
+events:
+  webhook:
+    signature: { scheme: hmac-sha256, secret: GITHUB_WEBHOOK_SECRET, header: X-Hub-Signature-256, prefix: sha256= }
+    headers: [X-GitHub-Event]

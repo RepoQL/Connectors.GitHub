@@ -1,0 +1,31 @@
+package:
+  id: RepoQL.Connectors.GitHub.Repositories
+  version: 1.0.0-preview.2
+  authors: RepoQL
+scheme: github-repositories
+title: GitHub repository directory
+summary: Discover public repositories by owner without a token. Explicit authenticated imports can also list private repositories visible to the token. Import code separately.
+calls: [parse, fetch, render]
+recordsVersion: 1
+partitioned: true
+uri:
+  example: github-repositories://RepoQL
+fetchIntervalSeconds: 3600
+fullFetchIntervalSeconds: 3600
+network:
+  hosts:
+    - url: https://api.github.com/orgs/*/repos
+      note: Lists public organization repositories without credentials.
+    - url: https://api.github.com/users/*/repos
+      note: Lists public repositories owned by a user without credentials when the name is not an organization.
+    - url: https://api.github.com/user
+      note: Checks the account login for an affiliations import before listing its repositories.
+      auth: [{ bearer: GITHUB_TOKEN }]
+    - url: https://api.github.com/user/repos
+      note: Authenticated imports read the token's repository list, including private metadata. Owner-scoped imports discard other owners before storage.
+      auth: [{ bearer: GITHUB_TOKEN }]
+  requestsPerMinute: 30
+secrets:
+  - name: GITHUB_TOKEN
+    note: Public directories need no token. For accessible or affiliations imports, select the repositories to share and grant Metadata read access on a fine-grained personal token.
+    link: https://github.com/settings/personal-access-tokens

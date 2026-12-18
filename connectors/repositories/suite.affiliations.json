@@ -1,0 +1,116 @@
+{
+  "description": "Account check and multi-owner directory using projected public GitHub fields.",
+  "import": "github-repositories://octocat/affiliations",
+  "generations": [
+    {
+      "name": "A named account can see multiple owners",
+      "pass": "full",
+      "clock": "2026-12-18T10:00:00Z",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user",
+          "status": 200,
+          "json": {
+            "login": "octocat"
+          },
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user/repos?sort=full_name&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "archived": false,
+              "default_branch": "master",
+              "description": "My first repository on GitHub!",
+              "disabled": false,
+              "fork": false,
+              "full_name": "octocat/Hello-World",
+              "has_issues": true,
+              "html_url": "https://github.com/octocat/Hello-World",
+              "id": 1296269,
+              "language": null,
+              "license": null,
+              "owner": {
+                "login": "octocat"
+              },
+              "pushed_at": "2024-08-20T23:54:42Z",
+              "topics": [],
+              "updated_at": "2026-12-18T06:06:25Z",
+              "visibility": "public"
+            },
+            {
+              "id": 1498753915,
+              "owner": {
+                "login": "RepoQL"
+              },
+              "full_name": "RepoQL/Connectors.GitHub",
+              "html_url": "https://github.com/RepoQL/Connectors.GitHub",
+              "description": "GitHub connectors for RepoQL. Find pull requests that touch your code, follow reviews and check merge blockers. Install a package or fork a connector.",
+              "topics": [],
+              "language": "TypeScript",
+              "visibility": "public",
+              "archived": false,
+              "disabled": false,
+              "fork": false,
+              "default_branch": "main",
+              "pushed_at": "2026-12-16T10:51:55Z",
+              "updated_at": "2026-12-16T10:07:05Z",
+              "has_issues": true,
+              "license": {
+                "spdx_id": "MIT"
+              }
+            }
+          ],
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          }
+        }
+      ],
+      "expect": {
+        "views": {
+          "github_repositories_directory": {
+            "rows": 2,
+            "contains": [
+              {
+                "access_mode": "affiliations",
+                "owner": "octocat"
+              },
+              {
+                "owner": "RepoQL"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "A token for another login cannot replace the named account",
+      "pass": "full",
+      "clock": "2026-12-18T12:00:00Z",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/user",
+          "status": 200,
+          "json": {
+            "login": "monalisa"
+          },
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          }
+        }
+      ],
+      "expect": {
+        "failed": true,
+        "collections": {
+          "repositories": 2
+        }
+      }
+    }
+  ]
+}

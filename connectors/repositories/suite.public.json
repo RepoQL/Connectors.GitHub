@@ -1,0 +1,143 @@
+{
+  "description": "Public account fallback with octocat/Hello-World. Reject unrelated owners and private data at a public address.",
+  "import": "github-repositories://octocat",
+  "generations": [
+    {
+      "name": "A public profile can be a user",
+      "pass": "full",
+      "clock": "2026-12-18T10:00:00Z",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/orgs/octocat/repos?type=public&sort=full_name&direction=asc&per_page=100&page=1",
+          "status": 404,
+          "json": {}
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/users/octocat/repos?type=owner&sort=full_name&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "archived": false,
+              "default_branch": "master",
+              "description": "My first repository on GitHub!",
+              "disabled": false,
+              "fork": false,
+              "full_name": "octocat/Hello-World",
+              "has_issues": true,
+              "html_url": "https://github.com/octocat/Hello-World",
+              "id": 1296269,
+              "language": null,
+              "license": null,
+              "owner": {
+                "login": "octocat"
+              },
+              "pushed_at": "2024-08-20T23:54:42Z",
+              "topics": [],
+              "updated_at": "2026-12-18T06:06:25Z",
+              "visibility": "public"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "views": {
+          "github_repositories_directory": {
+            "rows": 1,
+            "contains": [
+              {
+                "repository": "octocat/Hello-World",
+                "access_mode": "public",
+                "push": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Reject another owner before writing",
+      "pass": "full",
+      "clock": "2026-12-18T12:00:00Z",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/orgs/octocat/repos?type=public&sort=full_name&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "id": 1498753915,
+              "owner": {
+                "login": "RepoQL"
+              },
+              "full_name": "RepoQL/Connectors.GitHub",
+              "html_url": "https://github.com/RepoQL/Connectors.GitHub",
+              "description": "GitHub connectors for RepoQL. Find pull requests that touch your code, follow reviews and check merge blockers. Install a package or fork a connector.",
+              "topics": [],
+              "language": "TypeScript",
+              "visibility": "public",
+              "archived": false,
+              "disabled": false,
+              "fork": false,
+              "default_branch": "main",
+              "pushed_at": "2026-12-16T10:51:55Z",
+              "updated_at": "2026-12-16T10:07:05Z",
+              "has_issues": true,
+              "license": {
+                "spdx_id": "MIT"
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "failed": true,
+        "collections": {
+          "repositories": 1
+        }
+      }
+    },
+    {
+      "name": "Reject non-public metadata at a public root",
+      "pass": "full",
+      "clock": "2026-12-18T14:00:00Z",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/orgs/octocat/repos?type=public&sort=full_name&direction=asc&per_page=100&page=1",
+          "status": 200,
+          "json": [
+            {
+              "archived": false,
+              "default_branch": "master",
+              "description": "My first repository on GitHub!",
+              "disabled": false,
+              "fork": false,
+              "full_name": "octocat/Hello-World",
+              "has_issues": true,
+              "html_url": "https://github.com/octocat/Hello-World",
+              "id": 1296269,
+              "language": null,
+              "license": null,
+              "owner": {
+                "login": "octocat"
+              },
+              "pushed_at": "2024-08-20T23:54:42Z",
+              "topics": [],
+              "updated_at": "2026-12-18T06:06:25Z",
+              "visibility": "private",
+              "private": true
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "failed": true,
+        "collections": {
+          "repositories": 1
+        }
+      }
+    }
+  ]
+}
