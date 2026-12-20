@@ -1,6 +1,6 @@
 # GitHub connectors for RepoQL
 
-[Repositories](connectors/repositories) · [Pull requests](connectors/pulls) · [Issues](connectors/issues) · [Actions](connectors/actions) · [Published preview.1 packages](https://github.com/RepoQL/Connectors.GitHub/releases/tag/v1.0.0-preview.1) · [Build and fork](CONTRIBUTING.md)
+[Repositories](connectors/repositories) · [Pull requests](connectors/pulls) · [Issues](connectors/issues) · [Actions](connectors/actions) · [Releases](https://github.com/RepoQL/Connectors.GitHub/releases) · [Build and fork](CONTRIBUTING.md)
 
 ## Find a repository
 
@@ -12,7 +12,7 @@ FROM github_repositories_owned_by('RepoQL')
 WHERE NOT archived AND language = 'TypeScript';
 ```
 
-The directory and Actions are in the preview.2 [source build](CONTRIBUTING.md#build-the-packages). The published preview.1 contains Pulls and Issues.
+Install the [directory](connectors/repositories#try-it) to discover repositories. Install [Actions](connectors/actions#install), [Pulls](connectors/pulls#install) or [Issues](connectors/issues#install) to index their history.
 
 ## Who else is editing a file?
 

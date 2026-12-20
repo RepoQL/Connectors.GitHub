@@ -1,6 +1,6 @@
 package:
   id: RepoQL.Connectors.GitHub.Actions.Webhooks
-  version: 1.0.0-preview.2
+  version: 1.0.0
   authors: RepoQL
 scheme: github-actions
 title: GitHub Actions with webhooks

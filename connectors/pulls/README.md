@@ -14,10 +14,10 @@ Read `dist/example/workspace/open.md`. Pull request #7 fixes a stack overflow. T
 
 ## Install
 
-For a laptop, install the polling package from the [public feed](https://repoql.github.io/Connectors.GitHub/index.json). You can also [download the packages and checksums](https://github.com/RepoQL/Connectors.GitHub/releases/tag/v1.0.0-preview.1) or [build your own](../../CONTRIBUTING.md).
+For a laptop, install the polling package from the [public feed](https://repoql.github.io/Connectors.GitHub/index.json). You can also [download the packages and checksums](https://github.com/RepoQL/Connectors.GitHub/releases) or [build your own](../../CONTRIBUTING.md).
 
 ```sh
-rql connector install RepoQL.Connectors.GitHub.Pulls --source https://repoql.github.io/Connectors.GitHub/index.json --version 1.0.0-preview.1
+rql connector install RepoQL.Connectors.GitHub.Pulls --source https://repoql.github.io/Connectors.GitHub/index.json
 rql connector secret set github-pulls GITHUB_TOKEN
 rql import github-pulls://octo-org/octo-repo
 rql import list
