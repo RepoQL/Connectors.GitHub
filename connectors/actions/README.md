@@ -14,10 +14,10 @@ Open `dist/example/workspace/overview.md`. The example uses two public runs of t
 
 ## Install
 
-From a [local build](../../CONTRIBUTING.md), install the polling package. Create a [fine-grained token](https://github.com/settings/personal-access-tokens) with **Actions** read access to selected repositories. Enter it at the prompt.
+Install the polling package from the public feed or [build it locally](../../CONTRIBUTING.md#build-the-packages). Create a [fine-grained token](https://github.com/settings/personal-access-tokens) with **Actions** read access to selected repositories. Enter it at the prompt.
 
 ```sh
-rql connector install dist/RepoQL.Connectors.GitHub.Actions.1.0.0-preview.2.nupkg
+rql connector install RepoQL.Connectors.GitHub.Actions --source https://repoql.github.io/Connectors.GitHub/index.json
 rql connector secret set github-actions GITHUB_TOKEN
 rql import github-actions://RepoQL/Connectors.GitHub
 rql import list

@@ -20,10 +20,10 @@ With RepoQL 2.0, run the [offline example](suite.example.json) from this directo
 rql connector test connector.ts --fixtures suite.example.json --workspace-out ./dist/example
 ```
 
-To use a [local build](../../CONTRIBUTING.md), run these commands from the checkout root.
+Install from the public feed or [build locally](../../CONTRIBUTING.md#build-the-packages). The public directory requires no token.
 
 ```sh
-rql connector install dist/RepoQL.Connectors.GitHub.Repositories.1.0.0-preview.2.nupkg
+rql connector install RepoQL.Connectors.GitHub.Repositories --source https://repoql.github.io/Connectors.GitHub/index.json
 rql import github-repositories://RepoQL
 rql import list
 ```
