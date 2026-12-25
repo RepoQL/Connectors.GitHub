@@ -24,7 +24,9 @@ if (import.meta.main) {
   const sha = process.env.GITHUB_SHA!;
   assert.match(sha, /^[0-9a-f]{40}$/);
   const id = output('gh', 'run', 'list', '--repo', repo, '--workflow', 'verify.yml', '--branch', 'main',
-    '--event', 'push', '--commit', sha, '--status', 'success', '--limit', '1', '--json', 'databaseId', '--jq', '.[0].databaseId // empty');
+    '--commit', sha, '--status', 'success', '--json', 'databaseId,event',
+    // A fork's pull request can also come from a branch named main, so only these two events count.
+    '--jq', '[.[] | select(.event == "push" or .event == "workflow_dispatch")][0].databaseId // empty');
   assert.match(id, /^\d+$/, 'A successful verification run is required for ' + sha);
   run('gh', 'run', 'download', id, '--repo', repo, '--name', 'github-connectors-' + sha, '--dir', 'dist');
   const { version, paths } = assets('dist');
