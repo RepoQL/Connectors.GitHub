@@ -1,6 +1,6 @@
 package:
   id: RepoQL.Connectors.GitHub.Repositories
-  version: 1.0.0
+  version: 1.0.1
   authors: RepoQL
 scheme: github-repositories
 title: GitHub repository directory

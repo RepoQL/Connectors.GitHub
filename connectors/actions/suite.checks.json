@@ -1,0 +1,154 @@
+{
+  "description": "Synthetic job listings GitHub returns for unusual runs: a check that a test reporter created, and a listed run whose jobs are gone.",
+  "import": "github-actions://octo-org/octo-repo",
+  "generations": [
+    {
+      "name": "Keep a check an action created, and pass a run whose jobs are gone",
+      "clock": "2026-12-18T10:00:00Z",
+      "pass": "full",
+      "interactions": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/actions/runs?created=2026-11-18T10:00:00Z..2026-12-18T10:00:00Z&per_page=100&page=1",
+          "status": 200,
+          "headers": {},
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "json": {
+            "total_count": 2,
+            "workflow_runs": [
+              {
+                "id": 122,
+                "workflow_id": 456,
+                "run_number": 2,
+                "run_attempt": 1,
+                "name": "CI",
+                "path": ".github/workflows/ci.yml",
+                "event": "pull_request",
+                "head_branch": "fix/lexer",
+                "head_sha": "6a58686313294b84ab9836e35a38f929462a9027",
+                "html_url": "https://github.com/octo-org/octo-repo/actions/runs/122",
+                "pull_requests": [],
+                "status": "completed",
+                "conclusion": "cancelled",
+                "created_at": "2026-12-16T05:23:35Z",
+                "updated_at": "2026-12-16T05:24:40Z",
+                "run_started_at": "2026-12-16T05:23:35Z"
+              },
+              {
+                "id": 123,
+                "workflow_id": 456,
+                "run_number": 1,
+                "run_attempt": 1,
+                "name": "CI",
+                "path": ".github/workflows/ci.yml",
+                "event": "pull_request",
+                "head_branch": "fix/lexer",
+                "head_sha": "6a58686313294b84ab9836e35a38f929462a9027",
+                "html_url": "https://github.com/octo-org/octo-repo/actions/runs/123",
+                "pull_requests": [],
+                "status": "completed",
+                "conclusion": "failure",
+                "created_at": "2026-12-16T05:23:35Z",
+                "updated_at": "2026-12-16T05:24:40Z",
+                "run_started_at": "2026-12-16T05:23:35Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/actions/runs/122/jobs?filter=all&per_page=100&page=1",
+          "status": 404,
+          "headers": {},
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "json": {
+            "message": "Not Found"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/octo-org/octo-repo/actions/runs/123/jobs?filter=all&per_page=100&page=1",
+          "status": 200,
+          "headers": {},
+          "requestHeaders": {
+            "authorization": "Bearer <GITHUB_TOKEN>"
+          },
+          "json": {
+            "total_count": 2,
+            "jobs": [
+              {
+                "run_id": 123,
+                "run_attempt": 1,
+                "head_sha": "6a58686313294b84ab9836e35a38f929462a9027",
+                "status": "completed",
+                "id": 1,
+                "name": "Unit tests",
+                "html_url": "https://github.com/octo-org/octo-repo/actions/runs/123/job/1",
+                "conclusion": "success",
+                "labels": [
+                  "ubuntu-24.04"
+                ],
+                "runner_name": "GitHub Actions 1",
+                "runner_group_name": "GitHub Actions",
+                "created_at": "2026-12-16T05:23:36Z",
+                "started_at": "2026-12-16T05:23:40Z",
+                "completed_at": "2026-12-16T05:24:30Z",
+                "steps": []
+              },
+              {
+                "run_id": 123,
+                "run_attempt": 1,
+                "head_sha": "6a58686313294b84ab9836e35a38f929462a9027",
+                "status": "completed",
+                "id": 2,
+                "name": "Test Results",
+                "html_url": "https://github.com/octo-org/octo-repo/runs/2",
+                "conclusion": "failure",
+                "labels": [],
+                "runner_name": null,
+                "runner_group_name": null,
+                "created_at": "2026-12-16T05:24:31Z",
+                "started_at": "2026-12-16T05:24:31Z",
+                "completed_at": "2026-12-16T05:24:31Z",
+                "steps": []
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "views": {
+          "github_actions_job_runs": {
+            "rows": 2
+          },
+          "github_actions_failures": {
+            "rows": 1,
+            "contains": [
+              {
+                "job": "Test Results",
+                "url": "https://github.com/octo-org/octo-repo/runs/2"
+              }
+            ]
+          },
+          "github_actions_runs": {
+            "rows": 2,
+            "contains": [
+              {
+                "run_id": 122,
+                "jobs_complete": false
+              },
+              {
+                "run_id": 123,
+                "jobs_complete": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
