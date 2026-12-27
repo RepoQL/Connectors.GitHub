@@ -70,9 +70,11 @@ function runOf(row: any, repository: string): Run {
     url: row.html_url, pending: true, job_ids: [],
   };
 }
+// A check an action creates with the workflow token is listed as a job of the run, but links to /runs/<id>.
 function jobOf(row: any, run: Run): Job {
+  const links = [run.url + '/job/' + row?.id, 'https://github.com/' + run.repository + '/runs/' + row?.id];
   if (!id(row?.id) || row.run_id !== run.run_id || row.head_sha !== run.head_sha ||
-      row.html_url !== run.url + '/job/' + row.id || !id(row.run_attempt) || row.run_attempt > run.attempt ||
+      !links.includes(row.html_url) || !id(row.run_attempt) || row.run_attempt > run.attempt ||
       !Array.isArray(row.labels) || (row.steps != null && !Array.isArray(row.steps)))
     invalid('Job for the wrong run, commit or attempt, or missing fields on run ' + run.run_id + '.');
   const steps = (row.steps ?? []).map((step: any) => {
@@ -216,7 +218,12 @@ export default class GitHubActions extends Connector {
   // says pending, so a partial set of jobs cannot masquerade as a passing build.
   private jobs(at: Progress): void {
     const key = at.pending[0], run = this.db.get<Run>('runs', key)!;
-    const data = this.read('/' + key + '/jobs?filter=all&per_page=' + PAGE + '&page=' + at.jobsPage);
+    const data = this.read('/' + key + '/jobs?filter=all&per_page=' + PAGE + '&page=' + at.jobsPage, true);
+    if (data === undefined) {
+      // GitHub can still list a run whose jobs are gone. Leave it pending: jobs_complete then says they were not read.
+      at.pending.shift(); at.jobsPage = 1; delete at.jobsTotal;
+      return;
+    }
     const rows = listing(data, 'jobs', at.jobsPage, at.jobsTotal);
     if (data.total_count > MAX_JOBS)
       throw new Error('Run ' + key + ' exceeds ' + MAX_JOBS + ' jobs. Increase MAX_JOBS and review the object size before importing it.');
@@ -296,7 +303,7 @@ export default class GitHubActions extends Connector {
     const failures = jobs.filter(j => failed(j.conclusion));
     const failedSteps = (job: Job) => job.steps.filter(s => failed(s.conclusion)).map(s => s.name);
     const details = [run.event + ' · ' + run.head_sha, run.workflow_path, 'Attempt ' + run.attempt +
-      (pending ? ' · fetching jobs' : ' · ' + jobs.length + (jobs.length === 1 ? ' job' : ' jobs') + ' across all attempts'),
+      (pending ? ' · jobs not read' : ' · ' + jobs.length + (jobs.length === 1 ? ' job' : ' jobs') + ' across all attempts'),
       ...failures.slice(0, 10).map(j => 'Attempt ' + j.attempt + ' · ' + j.name + ' · ' + (failedSteps(j).join(', ') || j.conclusion))];
     const object = rqlObject('run', heading)
       .withProperties({ ...facts, jobs_complete: !pending })

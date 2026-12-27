@@ -1,6 +1,6 @@
 package:
   id: RepoQL.Connectors.GitHub.Pulls
-  version: 1.0.0
+  version: 1.0.1
   authors: RepoQL
 scheme: github-pulls
 title: GitHub pull requests
